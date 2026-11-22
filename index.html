@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NZNK Web Studio — сайти для локального бізнесу</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='30' font-weight='800' text-anchor='middle' fill='%23fff'%3ENZ%3C/text%3E%3C/svg%3E">
+<meta name="description" content="Сайти для барберів, б’юті-майстрів, кав’ярень і локальних сервісів. Прозорий прайс і конструктор замовлення.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#d6d3cd;--card:rgba(255,255,255,.5);--solid:#fff;--line:rgba(17,17,17,.1);--text:#121212;--muted:#5f5c56;--ink:#111;--onink:#fff;--btnbg:rgba(255,255,255,.4);--btnhover:#fff;--ok:#2f7d4f;--err:#b3261e;
+--sans:'Instrument Sans',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:var(--sans);
+box-sizing:border-box;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-behavior:smooth;scroll-padding-top:calc(88px + env(safe-area-inset-top,0px));height:100%}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:linear-gradient(180deg,#d4d1cb 0%,#e4e1dc 35%,#d3d0ca 70%,#c9c6c0 100%) fixed;color:var(--text);font:400 16px/1.55 var(--sans);-webkit-font-smoothing:antialiased;min-height:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#d4d1cb;z-index:60}
+a{color:inherit;text-decoration:none}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1360px;margin:0 auto;padding:0 20px}
+.skip{position:absolute;left:12px;top:-60px;background:var(--ink);color:var(--onink);padding:8px 14px;border-radius:6px;z-index:100}
+.skip:focus{top:calc(env(safe-area-inset-top,0px) + 8px)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border-radius:6px;border:1px solid var(--line);background:var(--btnbg);font-weight:500;font-size:15px;cursor:pointer;transition:transform .2s,background .2s,border-color .2s,box-shadow .2s,opacity .2s}
+.btn:hover{background:var(--btnhover);border-color:rgba(17,17,17,.25)}
+.btn:active{transform:scale(.97)}
+.btn.gold{background:var(--ink);border-color:var(--ink);color:var(--onink)}
+.btn.gold:hover{opacity:.88;box-shadow:0 10px 30px -10px rgba(0,0,0,.5)}
+.btn.sm{min-height:40px;padding:0 16px;font-size:14px}
+.btn[disabled]{opacity:.6;cursor:wait}
+
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:rgba(214,211,205,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.bar{position:relative;display:flex;align-items:center;min-height:68px}
+.hr{margin-left:auto;display:flex;align-items:center;gap:10px}
+.lang{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;padding:3px;border:1px solid var(--line);border-radius:8px;background:var(--btnbg)}
+.lang::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:5px;background:var(--ink);transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.lang[data-active=en]::before{transform:translateX(100%)}
+.lang button{position:relative;z-index:1;border:0;background:transparent;min-width:40px;height:32px;padding:0 10px;border-radius:5px;font:600 12px var(--sans);letter-spacing:.05em;color:var(--muted);cursor:pointer;transition:color .3s}
+.lang button[aria-pressed=true]{color:var(--onink)}
+@media(max-width:560px){.hr .btn{display:none}}
+.logo{font-weight:500;letter-spacing:-.03em;font-size:19px;display:flex;align-items:center;gap:.3em}
+.logo b{font-weight:700}
+nav{display:none;gap:30px;position:absolute;left:50%;transform:translateX(-50%);font-size:14px;color:var(--muted)}
+nav a{transition:color .2s}nav a:hover{color:var(--text)}
+@media(min-width:760px){nav{display:flex}}
+
+.hero{display:grid;gap:28px;padding:44px 0 0;align-items:center}
+.hero-copy{min-width:0}
+@media(min-width:960px){.hero{grid-template-columns:55fr 45fr;gap:48px;padding-top:36px}}
+.hero h1{font-size:clamp(40px,10.5vw,64px);line-height:1;letter-spacing:-.045em;font-weight:500;margin:20px 0 22px;max-width:13ch}
+@media(min-width:960px){.hero h1{font-size:clamp(46px,5.5vw,86px)}}
+.hero p.lead{font-size:clamp(17px,2vw,20px);color:var(--muted);max-width:54ch;margin:0 0 28px}
+.tag{display:inline-block;font:500 12px var(--sans);color:var(--text);border:1px solid var(--line);background:var(--btnbg);padding:5px 12px;border-radius:999px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.niches{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:28px;padding-top:20px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+.hero-in{animation:rise .8s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+/* preloader */
+#preloader{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:0 20px;background:linear-gradient(180deg,#d4d1cb 0%,#e4e1dc 35%,#d3d0ca 70%,#c9c6c0 100%);transition:opacity .7s ease,visibility 0s linear .7s}
+#preloader.done{opacity:0;pointer-events:none;visibility:hidden}
+.pl-logo{--p:0;font-size:clamp(30px,7.5vw,64px);font-weight:500;letter-spacing:-.035em;line-height:1.1;white-space:nowrap;color:transparent;background-image:linear-gradient(90deg,#121212 calc(var(--p)*1%),rgba(17,17,17,.14) 0);-webkit-background-clip:text;background-clip:text}
+.pl-logo b{font-weight:700}
+html.loading{overflow:hidden}
+html.loading *{animation-play-state:paused!important}
+
+/* hero visual */
+.hv{--pw:min(62vw,240px);position:relative;display:grid;place-items:center;padding:8px 0;min-width:0}
+@media(min-width:960px){.hv{--pw:clamp(220px,19vw,260px);padding:0;min-height:calc(var(--pw)*2.04 + 24px)}}
+.mk{position:relative;z-index:1;width:var(--pw);aspect-ratio:9/18.4;padding:calc(var(--pw)*.026);border-radius:calc(var(--pw)*.155);background:#2b2a2e;box-shadow:0 50px 90px -34px rgba(0,0,0,.6),0 12px 30px -14px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.08);animation:hvIn 1s cubic-bezier(.2,.7,.2,1) .1s backwards}
+.scr{position:relative;height:100%;display:flex;flex-direction:column;overflow:hidden;border-radius:calc(var(--pw)*.13);background:#141211;color:#f4f2ee;container-type:inline-size}
+.sbar{position:relative;display:flex;justify-content:space-between;align-items:center;padding:3.4cqw 7cqw 0;font-weight:600;font-size:3.4cqw}
+.nt{position:absolute;left:50%;top:2.6cqw;width:22cqw;height:5.4cqw;border-radius:99px;background:#050505;transform:translateX(-50%)}
+.bat{width:6cqw;height:2.8cqw;border-radius:1cqw;border:.4cqw solid rgba(255,255,255,.6);position:relative}
+.bat::after{content:"";position:absolute;inset:.5cqw;right:1.6cqw;background:rgba(255,255,255,.8);border-radius:.4cqw}
+.app{flex:1;display:flex;flex-direction:column;gap:3.4cqw;padding:3cqw 5cqw 7cqw;min-height:0}
+.top{display:flex;justify-content:space-between;align-items:center;padding:0 1cqw}
+.lg{font-weight:800;font-size:5cqw;letter-spacing:.02em}
+.lg em{font-style:normal;color:#c9a06a}
+.burg{display:grid;gap:1cqw}
+.burg i{display:block;width:5cqw;height:.5cqw;background:#f4f2ee;border-radius:2px}
+.hb{position:relative;overflow:hidden;flex:1;min-height:34cqw;border-radius:4.5cqw;padding:5cqw;display:flex;flex-direction:column;justify-content:flex-end;gap:1.6cqw;background:radial-gradient(120% 90% at 88% 0%,rgba(201,160,106,.38),transparent 55%),linear-gradient(160deg,#3b2d23,#17130f 72%);border:1px solid rgba(255,255,255,.06)}
+.hbv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.hb::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(to top,rgba(10,8,6,.82) 0%,rgba(10,8,6,.35) 38%,rgba(10,8,6,0) 65%);pointer-events:none}
+.hb small,.hb b{position:relative;z-index:2}
+.hb small{font-size:2.9cqw;color:#c9a06a}
+.hb b{font-size:6.2cqw;line-height:1.1;font-weight:600;letter-spacing:-.02em}
+.book{display:flex;flex-direction:column;gap:2.6cqw;padding:4.2cqw;border-radius:4.5cqw;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.book small{font-size:3cqw;color:#a39e95}
+.msvc{display:flex;flex-wrap:wrap;gap:0 1.6cqw;align-items:baseline;font-size:4.2cqw}
+.msvc b{font-weight:600}
+.msvc span{color:#c9a06a;font-weight:600}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:2cqw}
+.slots span{text-align:center;padding:2.4cqw 0;border-radius:2.4cqw;border:1px solid rgba(255,255,255,.16);font-size:3.8cqw}
+.slots .on{background:#c9a06a;border-color:#c9a06a;color:#17130f;font-weight:700}
+.go{margin-top:1cqw;text-align:center;padding:3.2cqw 0;border-radius:2.6cqw;background:#c9a06a;color:#17130f;font-weight:700;font-size:4cqw}
+.note{margin:0;text-align:center;font-size:2.8cqw;color:#8d8880}
+.hi{position:absolute;left:50%;bottom:2cqw;width:30cqw;height:1.1cqw;border-radius:99px;background:rgba(255,255,255,.35);transform:translateX(-50%)}
+
+.nts{position:absolute;z-index:3;left:5cqw;right:5cqw;top:23cqw;display:flex;flex-direction:column;gap:2cqw}
+.fc{display:flex;gap:3cqw;align-items:flex-start;padding:3.2cqw 3.6cqw;background:rgba(255,255,255,.95);border:1px solid rgba(17,17,17,.08);border-radius:4.2cqw;box-shadow:0 8px 24px -8px rgba(0,0,0,.55);font-size:3cqw;line-height:1.3;color:#121212}
+.fc b{display:block;font-weight:600;font-size:3.7cqw}
+.fc p{margin:.6cqw 0 0;color:#5f5c56}
+.fc1{animation:ntA 10s cubic-bezier(.2,.8,.2,1) 1.1s infinite backwards}
+.fc2{animation:ntB 10s cubic-bezier(.2,.8,.2,1) 1.1s infinite backwards}
+.tg{flex:none;width:9cqw;height:9cqw;border-radius:50%;background:#2aabee;display:grid;place-items:center}
+.tg svg{width:5cqw;height:5cqw;fill:#fff}
+.fch{display:flex;justify-content:space-between;gap:2cqw;color:#6d6a64;font-size:2.7cqw;margin-bottom:.4cqw}
+.fch em{font-style:normal}
+.rate{display:flex;align-items:center;gap:2cqw}
+.st{color:#c9972e;letter-spacing:.5cqw;font-size:3.6cqw;line-height:1}
+.rate b{font-size:3.5cqw}
+.fl{display:block;margin-top:1.4cqw;font-weight:600;font-size:3.7cqw}
+/* цикл 10 с: з’являються по черзі, зникають разом і плавно, пауза ~2 с, і знову */
+@keyframes ntA{0%,3%{opacity:0;transform:translateY(-6cqw) scale(.96)}9%{opacity:1;transform:none}70%{opacity:1;transform:none;animation-timing-function:ease-in-out}80%,100%{opacity:0;transform:translateY(-2cqw) scale(.98)}}
+@keyframes ntB{0%,20%{opacity:0;transform:translateY(5cqw) scale(.96)}26%{opacity:1;transform:none}70%{opacity:1;transform:none;animation-timing-function:ease-in-out}80%,100%{opacity:0;transform:translateY(-2cqw) scale(.98)}}
+@keyframes hvIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+
+section{padding:72px 0}
+.sh{display:flex;flex-direction:column;gap:10px;margin-bottom:36px}
+.sh .no{font:500 13px var(--sans);color:var(--muted)}
+.sh h2{font-size:clamp(32px,5.2vw,64px);line-height:1.02;letter-spacing:-.04em;margin:0;font-weight:500;max-width:20ch}
+.sh p{color:var(--muted);margin:0;max-width:58ch}
+.card{background:var(--card);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:10px}
+
+.pf{display:grid;gap:20px}
+.flag{--bg:#0e0d0c;--line:rgba(255,255,255,.14);--text:#f4f2ee;--muted:#b4b0a8;--ink:#fff;--onink:#111;--btnbg:rgba(255,255,255,.06);--btnhover:rgba(255,255,255,.14);background:#171614;color:var(--text);padding:20px;display:grid;gap:28px;overflow:hidden;position:relative;border-color:rgba(255,255,255,.08)}
+.flag::before{content:"";position:absolute;top:-140px;right:-120px;width:380px;height:380px;background:radial-gradient(circle,rgba(255,255,255,.09),transparent 65%);pointer-events:none}
+.flag h3{font-size:clamp(26px,3.4vw,40px);letter-spacing:-.035em;font-weight:500;line-height:1.08;margin:12px 0 10px}
+.flag p{color:var(--muted);margin:0 0 20px}
+.seg{display:inline-flex;padding:4px;border:1px solid var(--line);border-radius:8px;background:var(--bg);margin-bottom:20px}
+.seg button{border:0;background:transparent;border-radius:5px;padding:8px 16px;font:500 13px var(--sans);color:var(--muted);cursor:pointer;transition:background .25s,color .25s}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--onink)}
+.feats{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:10px}
+.feats li{display:flex;gap:12px;align-items:flex-start;font-size:15px}
+.feats li::before{content:"";flex:none;width:18px;height:18px;margin-top:3px;background:var(--text);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Ccircle cx='9' cy='9' r='8.5' fill='none' stroke='%23000' stroke-opacity='.5'/%3E%3Cpath d='M5.2 9.2l2.5 2.5 5-5.2' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Ccircle cx='9' cy='9' r='8.5' fill='none' stroke='%23000' stroke-opacity='.5'/%3E%3Cpath d='M5.2 9.2l2.5 2.5 5-5.2' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.stage{display:grid;place-items:center;min-height:340px;position:relative}
+.dev{background:#0f0f12;border:1px solid rgba(255,255,255,.12);box-shadow:0 30px 80px -30px rgba(0,0,0,.9);overflow:hidden;transition:width .55s cubic-bezier(.2,.7,.2,1),border-radius .55s;position:relative;width:100%;aspect-ratio:16/10;border-radius:10px;display:flex;flex-direction:column}
+.stage[data-view=mobile]{min-height:0;align-items:start}
+.stage[data-view=mobile] .dev{width:min(340px,90%);aspect-ratio:var(--mar,9/19);border-radius:34px;border-width:6px;border-color:#26262c}
+.chrome{display:flex;align-items:center;gap:6px;padding:9px 12px;border-bottom:1px solid var(--line);background:#141418;transition:opacity .3s,height .3s,padding .3s;overflow:hidden}
+.chrome i{width:9px;height:9px;border-radius:50%;background:#3a3a42}
+.chrome span{margin-left:10px;flex:1;background:#0b0b0d;border-radius:5px;padding:2px 10px;font:400 11px var(--sans);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chrome a{display:block;color:inherit;overflow:hidden;text-overflow:ellipsis}
+.chrome a:hover{color:var(--text)}
+.stage[data-view=mobile] .chrome{padding:9px 14px}
+.stage[data-view=mobile] .chrome i{display:none}
+.stage[data-view=mobile] .chrome span{margin-left:0;text-align:center}
+.screen{position:relative;flex:1;background:#1b1a18;overflow:hidden}
+.screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 50%;transition:transform .55s cubic-bezier(.2,.7,.2,1)}
+/* Масштаб прибирає чорні смуги, що є у самому записі. Підлаштуйте --vz (масштаб) і --vy (зсув вниз) */
+.stage[data-view=mobile] .screen{background:#0b0a09}
+.stage[data-view=mobile] .screen video{object-fit:contain}
+.stage[data-view=desktop] .screen video{--vz:1.2;--vy:2.7%;transform:translateY(var(--vy)) scale(var(--vz))}
+.ph{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:10px;padding:16px;text-align:center;background:linear-gradient(160deg,#2a2723,#14120f 70%);font:400 12px var(--sans);color:var(--muted)}
+.ph[hidden]{display:none}
+.ph b{font:500 clamp(20px,3.4vw,34px)/1 var(--sans);letter-spacing:-.02em;color:var(--text)}
+.ph em{font-style:normal;color:#fff}
+.tags{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.tags li{font:400 12px var(--sans);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.concepts{display:grid;gap:20px;align-items:stretch}
+.cc{padding:22px;display:flex;flex-direction:column;gap:12px;transition:border-color .25s,transform .25s,background .25s}
+.cc:hover{border-color:rgba(17,17,17,.3);background:rgba(255,255,255,.75);transform:translateY(-3px)}
+.cc .art{height:140px;border-radius:8px;border:1px solid var(--line);display:grid;place-items:center;font:500 28px var(--sans);letter-spacing:-.03em}
+.cc.b .art{background:radial-gradient(circle at 50% 130%,rgba(255,255,255,.14),transparent 60%),#1a1917;color:#fff;letter-spacing:.14em;font-size:24px;text-shadow:0 0 16px rgba(255,255,255,.35)}
+.cc.s .art{background:linear-gradient(135deg,#ece8e1,#cdc7bc);color:#1a1917}
+.shotcols{display:grid;grid-template-columns:var(--cols,78.8fr 1.3fr 19.9fr);margin-bottom:8px}
+.shotcols i{display:block}
+.shotcols span{font:500 12px var(--sans);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shot{display:block;width:100%;aspect-ratio:25/24;object-fit:cover;object-position:top;border-radius:8px;border:1px solid var(--line);background:#1a1917}
+.cc h3{margin:4px 0 0;font-size:22px;font-weight:500;letter-spacing:-.03em;line-height:1.15}
+.cc p{margin:0;color:var(--muted);font-size:14.5px;flex:1}
+@media(min-width:900px){.flag{grid-template-columns:minmax(0,.85fr) minmax(0,1.4fr);gap:40px;padding:40px;align-items:center}.stage{min-height:460px}.concepts{grid-template-columns:1fr 1fr}}
+
+.ord{display:grid;gap:24px;align-items:start}
+.svc{display:grid;gap:12px}
+@media(min-width:600px){.svc{grid-template-columns:1fr 1fr}}
+.grp{grid-column:1/-1;font:400 13px var(--sans);color:var(--muted);margin:10px 0 0;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.item{position:relative;display:flex;flex-direction:column;gap:14px;min-height:190px;text-align:left;width:100%;padding:18px;background:rgba(255,255,255,.3);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--muted);transition:background .25s,color .25s,border-color .25s,transform .15s,box-shadow .25s}
+.item:hover{background:rgba(255,255,255,.6);color:var(--text)}
+.item:active{transform:scale(.99)}
+.item[aria-pressed=true]{background:var(--solid);color:var(--text);border-color:var(--solid);box-shadow:0 18px 40px -20px rgba(0,0,0,.35)}
+.item[disabled]{cursor:default}
+.item .pr{font:500 13px var(--sans);color:var(--text);opacity:.7}
+.item .t{flex:1}
+.item .t b{display:block;font-size:20px;font-weight:500;letter-spacing:-.03em;line-height:1.15;color:var(--text);margin-bottom:6px}
+.item .t small{font-size:13.5px;line-height:1.5;display:block}
+.foot{display:flex;justify-content:space-between;align-items:center}
+.num{font:500 13px var(--sans);opacity:.6}
+.chk{width:24px;height:24px;border-radius:6px;border:1.5px solid rgba(17,17,17,.3);display:grid;place-items:center;transition:background .2s,border-color .2s}
+.chk svg{width:14px;height:14px;stroke:#fff;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:scale(.4);transition:opacity .2s,transform .25s cubic-bezier(.3,1.6,.5,1)}
+.item[aria-pressed=true] .chk{background:var(--ink);border-color:var(--ink)}
+.item[aria-pressed=true] .chk svg{opacity:1;transform:none}
+.item.wide{grid-column:1/-1;min-height:150px}
+
+.cart{padding:22px}
+.cart h3{margin:0 0 14px;font-size:20px;font-weight:500;letter-spacing:-.02em}
+#lines{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#lines li{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding-bottom:8px;border-bottom:1px dashed rgba(17,17,17,.2);animation:pop .3s ease both}
+#lines li span:last-child{color:var(--muted)}
+@keyframes pop{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+.total{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 20px;padding:16px;border-radius:8px;background:var(--ink);color:var(--onink)}
+.total span{opacity:.7;font-size:14px}
+.total strong{font:500 34px var(--sans);letter-spacing:-.03em}
+fieldset{border:0;padding:0;margin:0 0 18px}
+legend,label.l{display:block;font-weight:500;font-size:14px;margin-bottom:8px;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:rgba(255,255,255,.4);border-radius:999px;padding:7px 14px;font-size:13.5px;cursor:pointer;transition:all .2s}
+.chip:hover{background:#fff}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--onink)}
+.fld{width:100%;background:rgba(255,255,255,.7);border:1px solid var(--line);border-radius:8px;padding:12px 14px;transition:border-color .2s,box-shadow .2s,background .2s}
+.fld::placeholder{color:#8a867e}
+.fld:focus{outline:0;background:#fff;border-color:var(--ink);box-shadow:0 0 0 3px rgba(17,17,17,.08)}
+.fld[aria-invalid=true]{border-color:var(--err)}
+textarea.fld{min-height:84px;resize:vertical}
+.row{margin-bottom:14px}
+#other{margin-top:10px}
+.hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
+#status{min-height:22px;margin:12px 0 0;font-size:14px}
+#status.ok{color:var(--ok)}#status.err{color:var(--err)}
+@media(min-width:1000px){.ord{grid-template-columns:1.2fr 1fr;align-items:stretch}.svc{align-content:stretch}.grp{align-self:end}}
+
+.rhead{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:36px}
+.rhead .sh{margin-bottom:0}
+.rctl{display:flex;gap:8px}
+.rbtn{width:46px;height:46px;border-radius:6px;border:1px solid var(--line);background:var(--btnbg);display:grid;place-items:center;cursor:pointer;transition:background .2s,transform .2s}
+.rbtn:hover{background:#fff}
+.rbtn:active{transform:scale(.94)}
+.rbtn svg{width:18px;height:18px;stroke:var(--text);stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.rail{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+.rtrack{display:flex;gap:20px;width:max-content;will-change:transform}
+.rcard{flex:none;width:min(84vw,360px);padding:24px;display:flex;flex-direction:column;gap:18px}
+.stars{font-size:15px;letter-spacing:3px;line-height:1}
+.rtxt{margin:0;font-size:16px;line-height:1.55;flex:1}
+.rwho{display:flex;align-items:center;gap:12px}
+.ava{flex:none;width:42px;height:42px;border-radius:50%;background:var(--ink);color:var(--onink);display:grid;place-items:center;font-weight:600}
+.rwho b{display:block;font-weight:500;line-height:1.2}
+.rwho small{color:var(--muted);font-size:13px}
+footer{border-top:1px solid var(--line);padding:48px 0 32px;margin-top:20px}
+.fg{display:grid;gap:32px}
+.fg h4{margin:0 0 12px;font:600 14px var(--sans);color:var(--text)}
+.fg a,.flink{display:block;padding:5px 0;font-size:15px;color:var(--muted);transition:color .2s}
+.fg a:hover,.flink:hover{color:var(--text)}
+.fg .logo{display:flex;color:var(--text);font-size:22px;padding:0}
+.fdesc{color:var(--muted);max-width:36ch;margin:14px 0 0;font-size:15px}
+.flink{background:none;border:0;text-align:left;cursor:pointer;font-family:inherit}
+.cp{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:14px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.cp a:hover{color:var(--text)}
+@media(min-width:760px){.fg{grid-template-columns:1.6fr 1fr 1fr}}
+
+html.lock{overflow:hidden}
+dialog{width:min(720px,94vw);max-height:88vh;padding:0;border:1px solid var(--line);border-radius:14px;background:#f2efea;color:var(--text);overflow:hidden;flex-direction:column;box-shadow:0 40px 100px -30px rgba(0,0,0,.6)}
+dialog[open]{display:flex;animation:dlg .35s cubic-bezier(.2,.7,.2,1)}
+dialog::backdrop{background:rgba(17,17,17,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+@keyframes dlg{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+.dhead{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 24px;border-bottom:1px solid var(--line)}
+.dhead h2{margin:0;font-size:clamp(22px,3vw,30px);font-weight:500;letter-spacing:-.03em}
+.dclose{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--ink);color:var(--onink);display:grid;place-items:center;cursor:pointer;transition:transform .2s,opacity .2s}
+.dclose:hover{opacity:.85;transform:rotate(90deg)}
+.dclose svg{width:16px;height:16px;stroke:#fff;stroke-width:1.8;fill:none;stroke-linecap:round}
+.dbody{overflow:auto;padding:8px 24px 28px;font-size:15px;line-height:1.65}
+.dbody h3{font-size:16px;font-weight:600;margin:22px 0 8px}
+.dbody p{margin:0 0 10px}
+.dbody ul{margin:0 0 10px;padding-left:22px}
+.dbody li{margin:5px 0}
+.dbody a{text-decoration:underline;text-underline-offset:3px}
+
+.rv{opacity:0;transform:translateY(28px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.svc.rv{opacity:1;transform:none}
+.svc.rv:not(.in) .item{opacity:0}
+.svc.rv.in .item{animation:rise .8s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--i,0)*110ms + 150ms)}
+.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rv{opacity:1;transform:none}}
+</style>
+<noscript><style>#preloader{display:none!important}html.loading{overflow:auto}</style></noscript>
+</head>
+<body>
+<div id="preloader" role="status" aria-live="polite" aria-label="Завантаження сторінки"><div class="pl-logo" aria-hidden="true"><b>NZNK</b> Web Studio</div></div>
+<script>
+// Прелоадер: логотип заповнюється до 90%, на window load доходить до 100%, потім плавно зникає. Fallback: 6 с
+(function(){
+  var el=document.getElementById('preloader'), logo=el.querySelector('.pl-logo'), root=document.documentElement;
+  var MIN=900, FALLBACK=6000;
+  var start=performance.now(), p=0, raf=0, finished=false;
+  root.classList.add('loading');
+  function set(v){ p=v; logo.style.setProperty('--p',v.toFixed(2)); }
+  function crawl(t){                       // плавне наближення до 90%
+    if(finished) return;
+    set(90*(1-Math.exp(-((t-start)/1000)/1.4)));
+    raf=requestAnimationFrame(crawl);
+  }
+  raf=requestAnimationFrame(crawl);
+  function hide(){
+    el.classList.add('done'); root.classList.remove('loading');
+    setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); },1000);
+  }
+  function finish(){
+    if(finished) return; finished=true; cancelAnimationFrame(raf);
+    var wait=Math.max(0,MIN-(performance.now()-start));   // щоб не блимав при швидкому завантаженні
+    setTimeout(function(){
+      var from=p, t0=performance.now(), dur=450;
+      (function fill(t){
+        var k=Math.min(1,(t-t0)/dur);
+        set(from+(100-from)*(1-Math.pow(1-k,3)));
+        if(k<1) requestAnimationFrame(fill); else setTimeout(hide,250);
+      })(t0);
+    },wait);
+  }
+  window.addEventListener('load',finish);
+  if(document.readyState==='complete') finish();
+  setTimeout(finish,FALLBACK);
+})();
+</script>
+<a class="skip" href="#main">До змісту</a>
+
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="#top" aria-label="NZNK Web Studio — на початок"><b>NZNK</b> Web Studio</a>
+    <nav aria-label="Основна навігація">
+      <a href="#portfolio">Портфоліо</a>
+      <a href="#order">Послуги та прайс</a>
+      <a href="#reviews">Відгуки</a>
+    </nav>
+        <div class="hr">
+      <div class="lang" id="lang" role="group" aria-label="Мова / Language" data-active="uk">
+        <button type="button" data-lang="uk" aria-pressed="true">UA</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <a class="btn gold sm" href="#order">Розрахувати сайт</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+<div class="wrap" id="top">
+  <div class="hero">
+    <div class="hero-copy hero-in">
+      <span class="tag">Сайти для локального бізнесу</span>
+      <h1>Сайт, який приводить клієнтів, а не просто «є».</h1>
+      <p class="lead">Робимо швидкі, гарні сайти для барберів, б’юті-майстрів, кав’ярень і локальних сервісів: із записом, відгуками та сповіщеннями в Telegram. Фіксована ціна, запуск за кілька днів.</p>
+      <div class="cta">
+      <a class="btn gold" href="#order">Зібрати свій сайт</a>
+      <a class="btn" href="#portfolio">Дивитись кейс Iron Hour</a>
+    </div>
+    </div>
+
+    <div class="hv" role="img" aria-label="Мокап: мобільна версія сайту Iron Hour із записом на 16:30, сповіщення про запис у Telegram і новий відгук клієнта">
+      <div class="mk"><div class="scr">
+        <div class="sbar"><span>9:41</span><i class="nt"></i><span class="bat"></span></div>
+        <div class="app">
+          <div class="top"><span class="lg">IRON <em>HOUR</em></span><span class="burg"><i></i><i></i><i></i></span></div>
+          <div class="hb"><video class="hbv" src="https://res.cloudinary.com/ne6zttni/video/upload/v1790588012/Multi_motion.mp4" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1"></video><small>Мережа барбершопів · 3 філії</small><b>Одна година — і вигляд, і голова в порядку</b></div>
+          <div class="book">
+            <small>Онлайн-запис</small>
+            <div class="msvc"><b>Стрижка + борода</b><span>• 600 ₴</span></div>
+            <small>Сьогодні · вільні слоти</small>
+            <div class="slots"><span>15:00</span><span class="on">16:30</span><span>18:00</span></div>
+            <div class="go">Записатися на 16:30</div>
+            <p class="note">Підтвердження прийде в Telegram</p>
+          </div>
+        </div>
+          <div class="nts">
+          <div class="fc fc1">
+            <span class="tg"><svg viewBox="0 0 24 24"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg></span>
+            <div><div class="fch"><span>Telegram</span><em>Щойно</em></div><b>Новий запис із сайту</b><p>Олександр • Стрижка + борода • Сьогодні, 16:30</p></div>
+          </div>
+          <div class="fc fc2">
+            <div>
+              <div class="rate"><span class="st">★★★★★</span><b>5.0</b></div>
+              <span class="fl">Новий відгук на сайті</span>
+              <p>«Записався за 30 сек, без дзвінків»</p>
+            </div>
+          </div>
+          </div>
+        <i class="hi"></i>
+      </div></div>
+
+
+    </div>
+  </div>
+  <div class="niches hero-in" aria-label="Для кого працюємо"><span>барбершопи</span><span>б’юті-майстри</span><span>кав’ярні</span><span>локальні сервіси</span></div>
+</div>
+
+<section id="portfolio" aria-labelledby="h-pf">
+<div class="wrap">
+  <div class="sh rv"><span class="no">01 / Кейси</span><h2 id="h-pf">Як це виглядає в роботі</h2><p>Флагманський проєкт і концепти для ніш, у яких ми працюємо найчастіше.</p></div>
+  <div class="pf">
+    <article class="card flag rv">
+      <div>
+        <span class="tag">Флагманський кейс</span>
+        <h3>Iron Hour — Барбершоп</h3>
+        <p>Повноцінний сайт для мережі барбершопів, який сам приймає записи без дзвінків і переписок у Діректі. Клієнт одразу бачить найближчий вільний час, обирає філію, майстра та зручну годину — а заявка миттєво прилітає вам на пошту.</p>
+        <ul class="feats">
+          <li>Найближчий вільний час одразу на головному екрані</li>
+          <li>Зручний вибір філії, послуги та майстра без зайвих застосунків</li>
+          <li>Усі записи автоматично зберігаються у вашій таблиці та приходять на пошту</li>
+        </ul>
+        <ul class="tags" style="margin-bottom:24px" aria-label="Особливості кейсу">
+          <li>Атмосферне відео + заставка</li><li>2 мови (UA / EN)</li><li>Онлайн-запис без дзвінків</li><li>Кілька філій та майстрів</li><li>Сповіщення на пошту</li>
+        </ul>
+        <div class="cta">
+          <a class="btn gold" href="https://ironhour.netlify.app/" target="_blank" rel="noopener" id="open-site">Відкрити сайт</a>
+          <button class="btn" type="button" id="want-flag">Хочу такий набір →</button>
+        </div>
+      </div>
+      <div>
+        <div class="seg" role="group" aria-label="Вигляд сайту">
+          <button type="button" data-v="desktop" aria-pressed="true">Desktop</button>
+          <button type="button" data-v="mobile" aria-pressed="false">Mobile</button>
+        </div>
+        <div class="stage" id="stage" data-view="desktop">
+          <div class="dev">
+            <div class="chrome"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><span><a href="https://ironhour.netlify.app/" target="_blank" rel="noopener">ironhour.netlify.app</a></span></div>
+            <div class="screen">
+              <!-- Окремі відео: data-src-desktop для Desktop, data-src-mobile для Mobile -->
+              <video id="demo" autoplay muted loop playsinline preload="metadata" src="https://res.cloudinary.com/ne6zttni/video/upload/v1795215581/IRON_HOUR_3.mp4" data-src-desktop="https://res.cloudinary.com/ne6zttni/video/upload/v1795215581/IRON_HOUR_3.mp4" data-src-mobile="https://res.cloudinary.com/ne6zttni/video/upload/v1795291236/IRON_HOUR_Mobile.mp4" aria-label="Запис екрана сайту Iron Hour"></video>
+              <div class="ph" id="ph"><b style="letter-spacing:.14em;text-shadow:0 0 18px rgba(255,255,255,.4)">IRON HOUR</b><span>слот під <em>&lt;video&gt;</em> із записом екрана</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <div class="concepts">
+      <article class="card cc s rv">
+        <span class="tag" style="align-self:flex-start">Концепт під замовлення</span>
+        <div class="shotwrap">
+          <div class="shotcols" style="--cols:77.4fr 1.2fr 21.4fr" aria-hidden="true"><span>Desktop</span><i></i><span>Mobile</span></div>
+          <img class="shot" src="https://res.cloudinary.com/ne6zttni/image/upload/v1795294741/Glow_Studio.jpg" alt="Концепт сайту Glow Studio: десктопна версія зліва, мобільна справа" loading="lazy" decoding="async" onerror="this.parentNode.replaceWith(Object.assign(document.createElement('div'),{className:'art',textContent:'Glow Studio'}))">
+        </div>
+        <h3>Б’юті-студія</h3>
+        <p>Каталог процедур, форма запису з підтвердженням на Email і відгуки клієнток із зірками.</p>
+        <button class="btn sm" type="button" data-want="beauty">Хочу такий</button>
+      </article>
+      <article class="card cc b rv">
+        <span class="tag" style="align-self:flex-start">Реальний кейс</span>
+        <div class="shotwrap">
+          <div class="shotcols" aria-hidden="true"><span>Desktop</span><i></i><span>Mobile</span></div>
+          <img class="shot" src="https://res.cloudinary.com/ne6zttni/image/upload/v1795293522/NZNK_KAVA_PORTFOLIO_FULL.jpg" alt="Сайт NZNK KAVA: десктопна версія зліва, мобільна справа" loading="lazy" decoding="async" onerror="this.parentNode.replaceWith(Object.assign(document.createElement('div'),{className:'art',textContent:'NZNK KAVA'}))">
+        </div>
+        <h3>NZNK KAVA — кав’ярня самообслуговування</h3>
+        <p>Сайт кав’ярні з атмосферним відео на першому екрані, світлою/темною темою, інтерактивним меню та розумним збором відгуків гостей прямо на вашу пошту.</p>
+        <button class="btn sm" type="button" data-want="kava">Хочу такий</button>
+      </article>
+    </div>
+  </div>
+</div>
+</section>
+
+<section id="order" aria-labelledby="h-or">
+<div class="wrap">
+  <div class="sh rv"><span class="no">02 / Прайс та замовлення</span><h2 id="h-or">Зберіть сайт і одразу бачте ціну</h2><p>Оберіть модулі зліва. Сума й заявка оновлюються справа, без прихованих доплат.</p></div>
+  <div class="ord">
+    <div class="svc rv" id="svc" data-noi18n role="group" aria-label="Послуги"></div>
+
+    <aside class="card cart rv" aria-label="Кошик і заявка">
+      <h3>Ваш сайт</h3>
+      <ul id="lines" aria-live="polite" data-noi18n></ul>
+      <div class="total"><span>Разом</span><strong id="sum">$300</strong></div>
+
+      <form id="lead" novalidate>
+        <fieldset>
+          <legend>Сфера діяльності</legend>
+          <div class="chips" id="niche-chips" data-multi="0"></div>
+          <input class="fld" id="other" type="text" placeholder="Своя сфера (необов’язково)" maxlength="80" aria-label="Своя сфера діяльності">
+        </fieldset>
+        <fieldset>
+          <legend>Мета сайту</legend>
+          <div class="chips" id="goal-chips" data-multi="1"></div>
+        </fieldset>
+        <div class="row"><label class="l" for="name">Ім’я</label><input class="fld" id="name" name="name" type="text" autocomplete="name" required maxlength="80" placeholder="Як до вас звертатись"></div>
+        <div class="row"><label class="l" for="contact">Telegram або телефон</label><input class="fld" id="contact" name="contact" type="text" autocomplete="tel" required maxlength="80" placeholder="@username або +380…"></div>
+        <div class="row"><label class="l" for="comment">Коментар</label><textarea class="fld" id="comment" name="comment" maxlength="600" placeholder="Коротко про бізнес чи побажання"></textarea></div>
+        <div class="hp" aria-hidden="true"><label>Не заповнюйте <input type="text" id="website" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <button class="btn gold" type="submit" id="send" data-noi18n style="width:100%">Надіслати заявку</button>
+        <p id="status" role="status" aria-live="polite" data-noi18n></p>
+      </form>
+    </aside>
+  </div>
+</div>
+</section>
+<section id="reviews" aria-labelledby="h-rv">
+<div class="wrap">
+  <div class="rhead rv">
+    <div class="sh"><span class="no">03 / Відгуки</span><h2 id="h-rv">Що кажуть клієнти</h2><p>Барбери, б’юті-майстри й власники локальних закладів про роботу з нами.</p></div>
+    <div class="rctl" role="group" aria-label="Керування стрічкою відгуків">
+      <button class="rbtn" id="rprev" type="button" aria-label="Попередній відгук"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3.5L5.5 9l5.5 5.5"/></svg></button>
+      <button class="rbtn" id="rpause" data-noi18n type="button" aria-label="Зупинити стрічку" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path id="rpath" d="M6.5 4v10M11.5 4v10"/></svg></button>
+      <button class="rbtn" id="rnext" type="button" aria-label="Наступний відгук"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M7 3.5L12.5 9 7 14.5"/></svg></button>
+    </div>
+  </div>
+  <div class="rail" id="rail" role="region" aria-roledescription="карусель" aria-label="Відгуки клієнтів"><div class="rtrack" id="rtrack" data-noi18n></div></div>
+</div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fg">
+      <div>
+        <a class="logo" href="#top" style="padding:0"><b>NZNK</b> Web Studio</a>
+        <p class="fdesc">Сайти для барбершопів, б’юті-майстрів, кав’ярень і локальних сервісів. Зручні сайти, які самі приймають записи й заявки.</p>
+      </div>
+      <div>
+        <h4>Контакти</h4>
+        <a href="tel:+380505150849">+380 50 515 08 49</a>
+        <a href="mailto:fopnyzhnyka@gmail.com">fopnyzhnyka@gmail.com</a>
+      </div>
+      <div>
+        <h4>Документи</h4>
+        <button class="flink" type="button" data-doc="legal" aria-haspopup="dialog">Правова інформація</button>
+        <button class="flink" type="button" data-doc="privacy" aria-haspopup="dialog">Політика конфіденційності</button>
+        <button class="flink" type="button" data-doc="cookies" aria-haspopup="dialog">Політика файлів cookie</button>
+        <button class="flink" type="button" data-doc="terms" aria-haspopup="dialog">Умови використання</button>
+      </div>
+    </div>
+    <div class="cp"><span>© 2026 NZNK Web Studio. Усі права захищено.</span><a href="#top">Нагору ↑</a></div>
+  </div>
+</footer>
+
+<dialog id="doc" aria-labelledby="doc-title">
+  <div class="dhead"><h2 id="doc-title" data-noi18n></h2><button class="dclose" type="button" aria-label="Закрити"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button></div>
+  <div class="dbody" id="doc-body" data-noi18n tabindex="0"></div>
+</dialog>
+
+<template id="doc-legal" data-title="Правова інформація">
+  <h3>Інформація про власника сайту</h3>
+  <ul>
+    <li>Назва: NZNK Web Studio</li>
+    <li>Юридична особа / ФОП: ФОП Нижник Андрій Олегович</li>
+    <li>Код ЄДРПОУ / РНОКПП: 3376010017</li>
+  </ul>
+  <h3>Про студію</h3>
+  <ul>
+    <li>NZNK Web Studio — веб-студія, яка створює сайти для малого й середнього бізнесу: барбершопів, б’юті-майстрів, кав’ярень і локальних сервісів.</li>
+    <li>Склад і вартість послуг наведено в розділі «Послуги та прайс».</li>
+  </ul>
+  <h3>Контакти</h3>
+  <ul>
+    <li>Телефон: <a href="tel:+380505150849">+380 50 515 08 49</a></li>
+    <li>Електронна пошта: <a href="mailto:fopnyzhnyka@gmail.com">fopnyzhnyka@gmail.com</a></li>
+  </ul>
+  <h3>Авторські права</h3>
+  <p>© 2026 NZNK Web Studio. Усі права захищено. Матеріали сайту (тексти, зображення, відео, дизайн) охороняються законодавством України про авторське право та суміжні права. Копіювання й поширення без письмової згоди власника заборонені.</p>
+  <h3>Звернення споживачів</h3>
+  <p>Скарги та пропозиції щодо послуг і роботи сайту надсилайте на <a href="mailto:fopnyzhnyka@gmail.com">fopnyzhnyka@gmail.com</a>. Ми розглядаємо звернення та відповідаємо у строки, встановлені законодавством.</p>
+</template>
+
+<template id="doc-privacy" data-title="Політика конфіденційності">
+  <p>Редакція від 21 листопада 2026 р. Ця політика пояснює, які дані ми збираємо через сайт NZNK Web Studio і як з ними поводимося.</p>
+  <h3>Хто обробляє дані</h3>
+  <p>Володілець даних: ФОП Нижник Андрій Олегович (NZNK Web Studio). Контакт: <a href="mailto:fopnyzhnyka@gmail.com">fopnyzhnyka@gmail.com</a>.</p>
+  <h3>Які дані ми збираємо</h3>
+  <ul>
+    <li>Із форми заявки: ім’я, Telegram або телефон, коментар, сфера діяльності, мета сайту, обрані послуги та розрахована сума.</li>
+    <li>Технічні дані (IP-адреса, тип браузера, час візиту), які автоматично отримують хостинг і сервіси, що завантажують ресурси сайту.</li>
+  </ul>
+  <h3>Навіщо ми це робимо</h3>
+  <ul>
+    <li>Щоб зв’язатися з вами, відповісти на заявку й розрахувати вартість сайту.</li>
+    <li>Щоб підготувати й виконати замовлення, якщо ви вирішите співпрацювати.</li>
+    <li>Щоб підтримувати безпеку й стабільну роботу сайту.</li>
+  </ul>
+  <h3>Підстава обробки</h3>
+  <p>Ваша згода, яку ви надаєте, надсилаючи заявку, та потреба вжити заходів до укладення договору на ваш запит. Ми не збираємо дані без вашої участі й не продаємо їх.</p>
+  <h3>Кому дані можуть передаватися</h3>
+  <p>Лише сервісам, потрібним для роботи сайту й обробки заявок: інструментам для збору заявок (наприклад, Google Таблиці), хостингу, а також сервісам, що віддають шрифти й відео (Google Fonts, Cloudinary). Ці сервіси діють за власними політиками конфіденційності.</p>
+  <h3>Скільки ми зберігаємо дані</h3>
+  <p>Не довше, ніж це потрібно для зазначених цілей, або доки ви не попросите видалити їх.</p>
+  <h3>Ваші права</h3>
+  <p>Ви можете запитати, які ваші дані ми маємо, виправити їх, попросити видалити, обмежити обробку або відкликати згоду. Для цього напишіть на <a href="mailto:fopnyzhnyka@gmail.com">fopnyzhnyka@gmail.com</a>. Також ви маєте право звернутися до Уповноваженого Верховної Ради України з прав людини.</p>
+  <h3>Безпека й зміни</h3>
+  <p>Ми вживаємо розумних заходів для захисту даних. Якщо політика зміниться, нова редакція з’явиться на цій сторінці.</p>
+</template>
+
+<template id="doc-cookies" data-title="Політика файлів cookie">
+  <p>Редакція від 21 листопада 2026 р.</p>
+  <h3>Що таке cookie</h3>
+  <p>Cookie — це невеликі файли, які сайт або сторонній сервіс може зберегти у вашому браузері, щоб запам’ятати налаштування або зібрати статистику.</p>
+  <h3>Що використовує цей сайт</h3>
+  <ul>
+    <li>Сайт не використовує аналітичних і рекламних cookie та не відстежує вас між сайтами.</li>
+    <li>Сторінка завантажує шрифти (Google Fonts) і відео (Cloudinary). Ці сервіси можуть отримувати технічні дані про запит, зокрема IP-адресу, і керуються власними політиками.</li>
+  </ul>
+  <h3>Як керувати cookie</h3>
+  <p>У налаштуваннях вашого браузера можна переглянути, заблокувати або видалити cookie. Сайт працюватиме й без них.</p>
+  <h3>Зміни</h3>
+  <p>Якщо ми підключимо аналітику чи інші сервіси з cookie, ми оновимо цю політику та запитаємо вашу згоду, де це потрібно. Питання: <a href="mailto:fopnyzhnyka@gmail.com">fopnyzhnyka@gmail.com</a>.</p>
+</template>
+
+<template id="doc-terms" data-title="Умови використання">
+  <p>Редакція від 21 листопада 2026 р. Користуючись сайтом NZNK Web Studio, ви погоджуєтеся з цими умовами.</p>
+  <h3>Загальні положення</h3>
+  <p>Сайт належить ФОП Нижник Андрій Олегович (NZNK Web Studio) і призначений для знайомства з нашими послугами та подання заявок.</p>
+  <h3>Ціни й конструктор</h3>
+  <ul>
+    <li>Ціни в конструкторі вказані в доларах США й мають інформаційний характер.</li>
+    <li>Розрахунок на сайті є попереднім і не є публічною офертою.</li>
+    <li>Остаточні вартість, обсяг робіт, строки та порядок оплати узгоджуються з вами окремо, до початку робіт.</li>
+  </ul>
+  <h3>Заявка</h3>
+  <p>Надсилаючи заявку, ви просите нас зв’язатися з вами. Заявка не зобов’язує жодну зі сторін до укладення договору.</p>
+  <h3>Інтелектуальна власність</h3>
+  <p>Тексти, дизайн, зображення й відео сайту належать NZNK Web Studio або використовуються на законних підставах. Приклади кейсів показані для ознайомлення. Використовувати їх без дозволу не можна.</p>
+  <h3>Правила користування</h3>
+  <p>Не надсилайте через форму спам, шкідливий або незаконний вміст і не намагайтеся порушити роботу сайту.</p>
+  <h3>Відповідальність</h3>
+  <p>Сайт надається «як є». Ми докладаємо зусиль, щоб інформація була точною, але не гарантуємо відсутності помилок і перебоїв. За зовнішні сайти, на які ведуть посилання, ми не відповідаємо.</p>
+  <h3>Право та зміни</h3>
+  <p>До цих умов застосовується законодавство України. Ми можемо змінювати умови, актуальна редакція завжди розміщена на цій сторінці. Питання: <a href="mailto:fopnyzhnyka@gmail.com">fopnyzhnyka@gmail.com</a>.</p>
+</template>
+
+<template id="doc-legal-en" data-title="Legal information">
+  <h3>Website owner information</h3>
+  <ul>
+    <li>Name: NZNK Web Studio</li>
+    <li>Legal entity / sole proprietor: Sole proprietor (FOP) Andrii Olehovych Nyzhnyk</li>
+    <li>EDRPOU / RNOKPP code: 3376010017</li>
+  </ul>
+  <h3>About the studio</h3>
+  <ul>
+    <li>NZNK Web Studio is a web studio that builds websites for small and medium businesses: barbershops, beauty masters, coffee shops and local services.</li>
+    <li>The scope and cost of services are listed in the “Services &amp; pricing” section.</li>
+  </ul>
+  <h3>Contacts</h3>
+  <ul>
+    <li>Phone: <a href="tel:+380505150849">+380 50 515 08 49</a></li>
+    <li>Email: <a href="mailto:fopnyzhnyka@gmail.com">fopnyzhnyka@gmail.com</a></li>
+  </ul>
+  <h3>Copyright</h3>
+  <p>© 2026 NZNK Web Studio. All rights reserved. The website materials (texts, images, video, design) are protected by Ukrainian copyright and related-rights law. Copying and distribution without the owner’s written permission are prohibited.</p>
+  <h3>Consumer appeals</h3>
+  <p>Send complaints and suggestions about our services and the website to <a href="mailto:fopnyzhnyka@gmail.com">fopnyzhnyka@gmail.com</a>. We review appeals and respond within the time limits set by law.</p>
+</template>
+<template id="doc-privacy-en" data-title="Privacy policy">
+  <p>Edition of November 21, 2026. This policy explains what data we collect through the NZNK Web Studio website and how we handle it.</p>
+  <h3>Who processes the data</h3>
+  <p>Data controller: sole proprietor Andrii Olehovych Nyzhnyk (NZNK Web Studio). Contact: <a href="mailto:fopnyzhnyka@gmail.com">fopnyzhnyka@gmail.com</a>.</p>
+  <h3>What data we collect</h3>
+  <ul>
+    <li>From the request form: name, Telegram or phone, comment, business type, website goal, selected services and the calculated total.</li>
+    <li>Technical data (IP address, browser type, time of visit) that the hosting and the services loading the site’s resources receive automatically.</li>
+  </ul>
+  <h3>Why we do it</h3>
+  <ul>
+    <li>To contact you, answer your request and calculate the cost of the website.</li>
+    <li>To prepare and fulfil the order if you decide to work with us.</li>
+    <li>To keep the website secure and stable.</li>
+  </ul>
+  <h3>Legal basis</h3>
+  <p>Your consent, which you give by submitting the request, and the need to take steps at your request before entering into a contract. We do not collect data without your involvement and we do not sell it.</p>
+  <h3>Who the data may be shared with</h3>
+  <p>Only services needed to run the website and process requests: request collection tools (for example, Google Sheets), hosting, and services that serve fonts and video (Google Fonts, Cloudinary). These services operate under their own privacy policies.</p>
+  <h3>How long we keep data</h3>
+  <p>No longer than needed for the stated purposes, or until you ask us to delete it.</p>
+  <h3>Your rights</h3>
+  <p>You can ask what data we hold about you, correct it, ask us to delete it, restrict processing or withdraw your consent. To do so, write to <a href="mailto:fopnyzhnyka@gmail.com">fopnyzhnyka@gmail.com</a>. You also have the right to contact the Ukrainian Parliament Commissioner for Human Rights.</p>
+  <h3>Security and changes</h3>
+  <p>We take reasonable measures to protect data. If the policy changes, the new version will appear on this page.</p>
+</template>
+<template id="doc-cookies-en" data-title="Cookie policy">
+  <p>Edition of November 21, 2026.</p>
+  <h3>What cookies are</h3>
+  <p>Cookies are small files that a website or a third-party service can store in your browser to remember settings or collect statistics.</p>
+  <h3>What this website uses</h3>
+  <ul>
+    <li>The site does not use analytics or advertising cookies and does not track you across websites.</li>
+    <li>The page loads fonts (Google Fonts) and video (Cloudinary). These services may receive technical data about the request, including your IP address, and are governed by their own policies.</li>
+  </ul>
+  <h3>How to manage cookies</h3>
+  <p>In your browser settings you can view, block or delete cookies. The site will work without them.</p>
+  <h3>Changes</h3>
+  <p>If we add analytics or other services that use cookies, we will update this policy and ask for your consent where required. Questions: <a href="mailto:fopnyzhnyka@gmail.com">fopnyzhnyka@gmail.com</a>.</p>
+</template>
+<template id="doc-terms-en" data-title="Terms of use">
+  <p>Edition of November 21, 2026. By using the NZNK Web Studio website, you agree to these terms.</p>
+  <h3>General provisions</h3>
+  <p>The website belongs to sole proprietor Andrii Olehovych Nyzhnyk (NZNK Web Studio) and is intended to introduce our services and to receive requests.</p>
+  <h3>Prices and the builder</h3>
+  <ul>
+    <li>Prices in the builder are shown in US dollars and are for information only.</li>
+    <li>The calculation on the site is preliminary and is not a public offer.</li>
+    <li>The final cost, scope of work, deadlines and payment terms are agreed with you separately, before the work begins.</li>
+  </ul>
+  <h3>Requests</h3>
+  <p>By submitting a request, you ask us to contact you. A request does not oblige either party to enter into a contract.</p>
+  <h3>Intellectual property</h3>
+  <p>The website’s texts, design, images and video belong to NZNK Web Studio or are used on lawful grounds. The case examples are shown for information. They may not be used without permission.</p>
+  <h3>Rules of use</h3>
+  <p>Do not send spam, harmful or unlawful content through the form, and do not try to disrupt the operation of the site.</p>
+  <h3>Liability</h3>
+  <p>The website is provided “as is”. We do our best to keep the information accurate, but we do not guarantee the absence of errors and interruptions. We are not responsible for external websites that the links lead to.</p>
+  <h3>Law and changes</h3>
+  <p>These terms are governed by the laws of Ukraine. We may change the terms; the current version is always published on this page. Questions: <a href="mailto:fopnyzhnyka@gmail.com">fopnyzhnyka@gmail.com</a>.</p>
+</template>
+
+<script>
+(function(){
+'use strict';
+var I18N={"До змісту": "Skip to content", "Основна навігація": "Main navigation", "NZNK Web Studio — на початок": "NZNK Web Studio — back to top", "Портфоліо": "Portfolio", "Послуги та прайс": "Services & pricing", "Відгуки": "Reviews", "Розрахувати сайт": "Get a quote", "Сайти для локального бізнесу": "Websites for local business", "Сайт, який приводить клієнтів, а не просто «є».": "A website that brings you clients, not one that just “exists”.", "Робимо швидкі, гарні сайти для барберів, б’юті-майстрів, кав’ярень і локальних сервісів: із записом, відгуками та сповіщеннями в Telegram. Фіксована ціна, запуск за кілька днів.": "We build fast, beautiful websites for barbers, beauty masters, coffee shops and local services: with booking, reviews and Telegram alerts. Fixed price, launch in a few days.", "Зібрати свій сайт": "Build your website", "Дивитись кейс Iron Hour": "See the Iron Hour case", "барбершопи": "barbershops", "б’юті-майстри": "beauty masters", "кав’ярні": "coffee shops", "локальні сервіси": "local services", "Для кого працюємо": "Who we work for", "Мокап: мобільна версія сайту Iron Hour із записом на 16:30, сповіщення про запис у Telegram і новий відгук клієнта": "Mockup: mobile version of the Iron Hour website with a 16:30 booking, a Telegram booking notification and a new customer review", "Мережа барбершопів · 3 філії": "Barbershop network · 3 branches", "Одна година — і вигляд, і голова в порядку": "One hour — and you look sharp and feel sorted", "Онлайн-запис": "Online booking", "Стрижка + борода": "Haircut + beard", "• 600 ₴": "• 600 UAH", "Сьогодні · вільні слоти": "Today · available slots", "Записатися на 16:30": "Book for 16:30", "Підтвердження прийде в Telegram": "Confirmation will arrive in Telegram", "Щойно": "Just now", "Новий запис із сайту": "New booking from the website", "Олександр • Стрижка + борода • Сьогодні, 16:30": "Oleksandr • Haircut + beard • Today, 16:30", "Новий відгук на сайті": "New review on the website", "«Записався за 30 сек, без дзвінків»": "“Booked in 30 sec, no calls”", "01 / Кейси": "01 / Cases", "Як це виглядає в роботі": "How it looks in action", "Флагманський проєкт і концепти для ніш, у яких ми працюємо найчастіше.": "A flagship project and concepts for the niches we work with most.", "Флагманський кейс": "Flagship case", "Iron Hour — Барбершоп": "Iron Hour — Barbershop", "Повноцінний сайт для мережі барбершопів, який сам приймає записи без дзвінків і переписок у Діректі. Клієнт одразу бачить найближчий вільний час, обирає філію, майстра та зручну годину — а заявка миттєво прилітає вам на пошту.": "A full website for a barbershop chain that takes bookings on its own, with no calls or Instagram DMs. The client instantly sees the nearest free time, picks a branch, a barber and a convenient hour, and the booking lands in your email right away.", "Найближчий вільний час одразу на головному екрані": "Nearest free time right on the main screen", "Зручний вибір філії, послуги та майстра без зайвих застосунків": "Easy choice of branch, service and barber, no extra apps", "Усі записи автоматично зберігаються у вашій таблиці та приходять на пошту": "Every booking is saved to your spreadsheet automatically and sent to your email", "Атмосферне відео + заставка": "Atmospheric video + intro screen", "2 мови (UA / EN)": "2 languages (UA / EN)", "Онлайн-запис без дзвінків": "Online booking, no calls", "Кілька філій та майстрів": "Multiple branches and barbers", "Сповіщення на пошту": "Email notifications", "Особливості кейсу": "Case highlights", "Відкрити сайт": "Open website", "Хочу такий набір →": "I want this setup →", "Вигляд сайту": "Site view", "Запис екрана сайту Iron Hour": "Screen recording of the Iron Hour website", "слот під": "slot for", "із записом екрана": "with a screen recording", "Концепт під замовлення": "Concept to order", "Реальний кейс": "Real case", "Концепт сайту Glow Studio: десктопна версія зліва, мобільна справа": "Glow Studio website concept: desktop version on the left, mobile on the right", "Сайт NZNK KAVA: десктопна версія зліва, мобільна справа": "NZNK KAVA website: desktop version on the left, mobile on the right", "Б’юті-студія": "Beauty studio", "Каталог процедур, форма запису з підтвердженням на Email і відгуки клієнток із зірками.": "A catalog of treatments, a booking form with Email confirmation and star reviews from clients.", "Хочу такий": "I want this", "NZNK KAVA — кав’ярня самообслуговування": "NZNK KAVA — self-service coffee shop", "Сайт кав’ярні з атмосферним відео на першому екрані, світлою/темною темою, інтерактивним меню та розумним збором відгуків гостей прямо на вашу пошту.": "A coffee shop website with an atmospheric video on the first screen, a light/dark theme, an interactive menu and smart collection of guest reviews straight to your email.", "02 / Прайс та замовлення": "02 / Pricing & order", "Зберіть сайт і одразу бачте ціну": "Build your site and see the price instantly", "Оберіть модулі зліва. Сума й заявка оновлюються справа, без прихованих доплат.": "Pick modules on the left. The total and your request update on the right, with no hidden extras.", "Послуги": "Services", "Telegram-автоматизація": "Telegram automation", "$100–$150, оберіть один варіант": "$100–$150, choose one option", "Обов’язкова основа.": "Required base.", "Кошик і заявка": "Cart and request", "Ваш сайт": "Your website", "Разом": "Total", "Сфера діяльності": "Business type", "Своя сфера (необов’язково)": "Your own (optional)", "Своя сфера діяльності": "Your own business type", "Мета сайту": "Website goal", "Ім’я": "Name", "Як до вас звертатись": "How should we address you", "Telegram або телефон": "Telegram or phone", "@username або +380…": "@username or +380…", "Коментар": "Comment", "Коротко про бізнес чи побажання": "Briefly about your business or wishes", "Не заповнюйте": "Do not fill in", "Надіслати заявку": "Send request", "Барбершоп": "Barbershop", "Б’юті-майстер": "Beauty master", "Кав’ярня": "Coffee shop", "Локальний сервіс": "Local service", "Більше записів": "More bookings", "Показати роботи": "Showcase my work", "Бронювання онлайн": "Online booking", "Відгуки й довіра": "Reviews and trust", "Запуск нового бізнесу": "Launching a new business", "03 / Відгуки": "03 / Reviews", "Що кажуть клієнти": "What clients say", "Барбери, б’юті-майстри й власники локальних закладів про роботу з нами.": "Barbers, beauty masters and local business owners on working with us.", "Керування стрічкою відгуків": "Review carousel controls", "Попередній відгук": "Previous review", "Наступний відгук": "Next review", "Відгуки клієнтів": "Client reviews", "Зупинити стрічку": "Pause carousel", "Запустити стрічку": "Play carousel", "Оцінка 5 з 5": "Rating 5 out of 5", "Сайти для барбершопів, б’юті-майстрів, кав’ярень і локальних сервісів. Зручні сайти, які самі приймають записи й заявки.": "Websites for barbershops, beauty masters, coffee shops and local services. Convenient sites that take bookings and requests on their own.", "Контакти": "Contacts", "Документи": "Documents", "Правова інформація": "Legal information", "Політика конфіденційності": "Privacy policy", "Політика файлів cookie": "Cookie policy", "Умови використання": "Terms of use", "© 2026 NZNK Web Studio. Усі права захищено.": "© 2026 NZNK Web Studio. All rights reserved.", "Нагору ↑": "Back to top ↑", "Закрити": "Close", "Модулі обрано. Змініть їх або надішліть заявку.": "Modules selected. Adjust them or send your request.", "Вкажіть ім’я та контакт, щоб ми могли зв’язатися.": "Please enter your name and contact so we can get in touch.", "Надсилаємо…": "Sending…", "Дякуємо! Заявку отримано, напишемо вам найближчим часом.": "Thank you! Request received, we will contact you shortly.", "Не вдалося надіслати. Спробуйте ще раз або напишіть нам у Telegram.": "Could not send. Please try again or message us on Telegram.", "NZNK Web Studio — сайти для локального бізнесу": "NZNK Web Studio — websites for local business", "Сайти для барберів, б’юті-майстрів, кав’ярень і локальних сервісів. Прозорий прайс і конструктор замовлення.": "Websites for barbers, beauty masters, coffee shops and local services. Transparent pricing and an order builder."};
+var lang='uk';
+function tr(x){ return (lang==='en' && I18N[x]) ? I18N[x] : x; }
+function L(o,k){ return (lang==='en' && o.en) ? o.en[k] : o[k]; }
+// Налаштування: вставте URL вашого Google Apps Script (Web app) або іншого POST-ендпоінта
+var ENDPOINT = '';
+
+var SERVICES = [
+  {id:'base',   name:'Базовий сайт-візитка', desc:'Адаптивний сайт на одну сторінку: головний екран, послуги, контакти.', price:300, base:true,
+   en:{name:'Basic business-card website', desc:'A responsive one-page site: main screen, services, contacts.'}},
+  {id:'video',  name:'Відео на першому екрані', desc:'Коротке атмосферне відео та фірмова заставка при відкритті сайту, що захоплюють увагу з першої секунди', price:100,
+   en:{name:'Video on the first screen', desc:'A short atmospheric video and a branded intro screen when the site opens, grabbing attention from the first second'}},
+  {id:'form',   name:'Форма запису з сповіщенням на Email', desc:'Клієнт залишає заявку, а ви одразу отримуєте лист.', price:50,
+   en:{name:'Booking form with Email notification', desc:'The client leaves a request and you instantly receive an email.'}},
+  {id:'reviews',name:'Інтерактивні відгуки 1–5★', desc:'Гості ставлять оцінку, а найкращі відгуки з’являються на сайті.', price:50,
+   en:{name:'Interactive 1–5★ reviews', desc:'Guests leave a rating and the best reviews appear on the site.'}},
+  {id:'lang',   name:'Мультимовність UA / EN', desc:'Перемикач мов у шапці сайту для україномовних та іноземних клієнтів', price:50, wide:true,
+   en:{name:'Multilingual UA / EN', desc:'A language switcher in the site header for Ukrainian-speaking and international clients'}},
+  {id:'bot',    name:'Telegram-бот сповіщень', desc:'Нові заявки приходять вам у Telegram миттєво.', price:100, group:'bot',
+   en:{name:'Telegram notification bot', desc:'New requests arrive in your Telegram instantly.'}},
+  {id:'chat',   name:'Розширений Telegram чат-бот', desc:'Бот відповідає на запитання, приймає записи й нагадує клієнтам.', price:150, group:'bot',
+   en:{name:'Advanced Telegram chatbot', desc:'The bot answers questions, takes bookings and reminds clients.'}}
+];
+var NICHES = ['Барбершоп','Б’юті-майстер','Кав’ярня','Локальний сервіс'];
+var GOALS  = ['Більше записів','Показати роботи','Бронювання онлайн','Відгуки й довіра','Запуск нового бізнесу'];
+var sel = {base:true};
+var $ = function(s,r){return (r||document).querySelector(s)};
+var svc = $('#svc'), lines = $('#lines'), sum = $('#sum');
+var CHECK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>';
+
+function render(){
+  svc.innerHTML = '';
+  var botHint = document.createElement('p');
+  SERVICES.forEach(function(s,i){
+    if(s.id==='bot'){ var g=document.createElement('div'); g.className='grp'; g.innerHTML='<span>'+tr('Telegram-автоматизація')+'</span><span>'+tr('$100–$150, оберіть один варіант')+'</span>'; svc.appendChild(g); }
+    var b = document.createElement('button');
+    b.type='button'; b.className='item'+(s.wide?' wide':''); b.dataset.id=s.id; b.style.setProperty('--i',i);
+    b.setAttribute('aria-pressed', sel[s.id]?'true':'false');
+    if(s.base){ b.disabled=true; }
+    b.innerHTML = '<span class="pr">'+(s.base?'$':'+$')+s.price+'</span><span class="t"><b>'+L(s,'name')+'</b><small>'+L(s,'desc')+(s.base?' '+tr('Обов’язкова основа.'):'')+'</small></span><span class="foot"><span class="num">0'+(i+1)+'</span><span class="chk">'+CHECK+'</span></span>';
+    svc.appendChild(b);
+  });
+  update();
+}
+function update(){
+  var total = 0; lines.innerHTML='';
+  SERVICES.forEach(function(s){
+    var on = sel[s.id]; var el = svc.querySelector('[data-id="'+s.id+'"]');
+    if(el) el.setAttribute('aria-pressed', on?'true':'false');
+    if(on){ total += s.price; var li=document.createElement('li'); li.innerHTML='<span>'+L(s,'name')+'</span><span>$'+s.price+'</span>'; lines.appendChild(li); }
+  });
+  sum.textContent = '$'+total;
+  return total;
+}
+function toggle(id){
+  var s = SERVICES.filter(function(x){return x.id===id})[0]; if(!s||s.base) return;
+  if(sel[id]){ delete sel[id]; }
+  else { if(s.group){ SERVICES.forEach(function(o){ if(o.group===s.group) delete sel[o.id]; }); } sel[id]=true; }
+  update();
+}
+svc.addEventListener('click',function(e){ var b=e.target.closest('.item'); if(b) toggle(b.dataset.id); });
+
+function preset(ids){
+  sel = {base:true}; ids.forEach(function(i){ sel[i]=true; }); update();
+  $('#order').scrollIntoView({behavior:'smooth'});
+  var st=$('#status'); st.className=''; st.textContent=tr('Модулі обрано. Змініть їх або надішліть заявку.');
+}
+$('#want-flag').addEventListener('click',function(){ preset(['video','lang','form']); pickChip('#niche-chips','Барбершоп'); });
+document.querySelectorAll('[data-want]').forEach(function(b){
+  b.addEventListener('click',function(){
+    var k=b.dataset.want;
+    preset(k==='kava'?['video','reviews','form']:['form','reviews']);
+    pickChip('#niche-chips', k==='kava'?'Кав’ярня':'Б’юті-майстер');
+  });
+});
+
+// chips
+function chips(sel_,list){
+  var box=$(sel_), multi=box.dataset.multi==='1';
+  list.forEach(function(t){ var c=document.createElement('button'); c.type='button'; c.className='chip'; c.textContent=t; c.dataset.v=t; c.setAttribute('aria-pressed','false'); box.appendChild(c); });
+  box.addEventListener('click',function(e){
+    var c=e.target.closest('.chip'); if(!c) return;
+    var on=c.getAttribute('aria-pressed')==='true';
+    if(!multi) box.querySelectorAll('.chip').forEach(function(x){x.setAttribute('aria-pressed','false')});
+    c.setAttribute('aria-pressed', on&&multi?'false':(multi?'true':(on?'false':'true')));
+    if(sel_==='#niche-chips' && c.getAttribute('aria-pressed')==='true') $('#other').value='';
+  });
+}
+function pickChip(s,t){ document.querySelectorAll(s+' .chip').forEach(function(c){ c.setAttribute('aria-pressed', c.dataset.v===t?'true':'false'); }); $('#other').value=''; }
+chips('#niche-chips',NICHES); chips('#goal-chips',GOALS);
+$('#other').addEventListener('input',function(){ if(this.value) document.querySelectorAll('#niche-chips .chip').forEach(function(c){c.setAttribute('aria-pressed','false')}); });
+
+// view toggle
+var stage=$('#stage');
+document.querySelectorAll('.seg button').forEach(function(b){
+  b.addEventListener('click',function(){
+    stage.dataset.view=b.dataset.v;
+    var vd=$('#demo'), ns=(b.dataset.v==='mobile' && vd.dataset.srcMobile) ? vd.dataset.srcMobile : vd.dataset.srcDesktop;
+    if(ns && vd.getAttribute('src')!==ns){ vd.src=ns; vd.play&&vd.play().catch(function(){}); }
+    fitPhone();
+    document.querySelectorAll('.seg button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
+  });
+});
+// video slot: показуємо <video>, лише якщо задано src
+var v=$('#demo');
+// Рамка телефона підлаштовується під пропорції мобільного відео (разом з адресним рядком), щоб воно вміщалося цілком
+function fitPhone(){
+  var dev=document.querySelector('.dev'), vv=document.getElementById('demo');
+  if(stage.dataset.view!=='mobile'||!vv.videoWidth||vv.getAttribute('src')!==vv.dataset.srcMobile){ dev.style.aspectRatio=''; return; }
+  var W=dev.clientWidth, ch=dev.querySelector('.chrome').offsetHeight;
+  dev.style.aspectRatio=W+' / '+((W-12)/(vv.videoWidth/vv.videoHeight)+ch+12);
+}
+if('ResizeObserver' in window){ new ResizeObserver(fitPhone).observe(document.querySelector('.dev')); } else { window.addEventListener('resize',fitPhone); }
+v.addEventListener('loadedmetadata',fitPhone);
+if(v.getAttribute('src') || v.querySelector('source[src]')){ v.hidden=false; $('#ph').hidden=true; v.play&&v.play().catch(function(){}); }
+
+// submit
+var form=$('#lead'), status=$('#status'), send=$('#send');
+function say(msg,cls){ status.textContent=msg; status.className=cls||''; }
+form.addEventListener('submit',async function(e){
+  e.preventDefault();
+  if($('#website').value){ return; } // honeypot: боти заповнюють приховане поле
+  var name=$('#name'), contact=$('#contact'), bad=false;
+  [name,contact].forEach(function(f){ var inv=!f.value.trim(); f.setAttribute('aria-invalid',inv?'true':'false'); if(inv&&!bad){ f.focus(); } bad=bad||inv; });
+  if(bad){ say(tr('Вкажіть ім’я та контакт, щоб ми могли зв’язатися.'),'err'); return; }
+  var payload={
+    services: SERVICES.filter(function(s){return sel[s.id]}).map(function(s){return {id:s.id,name:s.name,price:s.price}}),
+    total: update(),
+    niche: $('#other').value.trim() || ((document.querySelector('#niche-chips .chip[aria-pressed=true]')||{dataset:{}}).dataset.v||''),
+    goals: Array.prototype.map.call(document.querySelectorAll('#goal-chips .chip[aria-pressed=true]'),function(c){return c.dataset.v}),
+    name:name.value.trim(), contact:contact.value.trim(), comment:$('#comment').value.trim(),
+    source:'nznk-web-studio-landing', lang:lang, sentAt:new Date().toISOString()
+  };
+  send.disabled=true; send.textContent=tr('Надсилаємо…'); say('');
+  try{
+    if(ENDPOINT){
+      // text/plain уникає CORS preflight, зручно для Google Apps Script
+      var r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
+      if(!r.ok) throw new Error('HTTP '+r.status);
+    } else { await new Promise(function(res){setTimeout(res,700)}); console.info('Заявка (ENDPOINT не задано):',payload); }
+    say(tr('Дякуємо! Заявку отримано, напишемо вам найближчим часом.'),'ok');
+    form.reset(); document.querySelectorAll('.chip').forEach(function(c){c.setAttribute('aria-pressed','false')});
+  }catch(err){
+    say(tr('Не вдалося надіслати. Спробуйте ще раз або напишіть нам у Telegram.'),'err');
+  }finally{ send.disabled=false; send.textContent=tr('Надіслати заявку'); }
+});
+['name','contact'].forEach(function(id){ $('#'+id).addEventListener('input',function(){this.setAttribute('aria-invalid','false')}); });
+
+// reveal
+var io='IntersectionObserver' in window ? new IntersectionObserver(function(es){es.forEach(function(en){
+  if(!en.isIntersecting) return;
+  var el=en.target; el.classList.add('in'); io.unobserve(el);
+  // після появи прибираємо клас, щоб затримка не заважала ховеру
+  setTimeout(function(){ el.classList.remove('rv','in'); el.style.transitionDelay=''; }, 2200);
+})},{threshold:.12}) : null;
+document.querySelectorAll('.rv').forEach(function(el){
+  var sibs=Array.prototype.filter.call(el.parentNode.children,function(c){return c.classList.contains('rv')});
+  el.style.transitionDelay=(150+sibs.indexOf(el)*180)+'ms';
+  io?io.observe(el):el.classList.add('in');
+});
+
+// стрічка відгуків
+// УВАГА: це зразки текстів. Замініть їх на реальні відгуки ваших клієнтів
+var REVIEWS=[
+  {t:'Раніше клієнти плутали час у Директі. Тепер запис іде прямо з сайту, а нова заявка одразу приходить мені в Telegram.',n:'Максим',r:'власник барбершопу',
+   en:{t:'Clients used to mix up the time in Instagram DMs. Now bookings come straight from the website, and every new request lands in my Telegram.',n:'Maksym',r:'barbershop owner'}},
+  {t:'Сайт зробили за кілька днів. Клієнтки кажуть, що все зрозуміло й гарно, а записів стало більше.',n:'Олена',r:'майстер манікюру',
+   en:{t:'The site was ready in a few days. Clients say everything is clear and beautiful, and there are more bookings now.',n:'Olena',r:'nail technician'}},
+  {t:'Ціну знаю наперед. Обрав потрібне в конструкторі, і ніхто нічого не додавав зверху.',n:'Денис',r:'барбер',
+   en:{t:'I knew the price upfront. I picked what I needed in the builder and nobody added anything on top.',n:'Denys',r:'barber'}},
+  {t:'Відгуки на сайті з’являються самі, мені лишається тільки вчасно відповідати клієнтам.',n:'Анна',r:'б’юті-майстер',
+   en:{t:'Reviews appear on the site by themselves, I only need to reply to clients on time.',n:'Anna',r:'beauty master'}},
+  {t:'Усе пояснили простою мовою, без технічних слів. Правки робили швидко й без нервів.',n:'Віталій',r:'власник автомийки',
+   en:{t:'Everything was explained in plain language, no tech jargon. Edits were fast and stress-free.',n:'Vitalii',r:'car wash owner'}}
+];
+(function(){
+  var rail=$('#rail'), track=$('#rtrack'), n=REVIEWS.length;
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function card(r,clone){
+    var a=document.createElement('article'); a.className='card rcard';
+    if(clone) a.setAttribute('aria-hidden','true');
+    a.innerHTML='<div class="stars" aria-label="'+tr('Оцінка 5 з 5')+'">★★★★★</div><p class="rtxt"></p><div class="rwho"><span class="ava" aria-hidden="true"></span><span><b></b><small></small></span></div>';
+    var d=(lang==='en'&&r.en)?r.en:r;
+    a.querySelector('.rtxt').textContent=d.t; a.querySelector('.ava').textContent=d.n.charAt(0);
+    a.querySelector('b').textContent=d.n; a.querySelector('small').textContent=d.r;
+    return a;
+  }
+  function build(){
+    track.innerHTML='';
+    REVIEWS.forEach(function(r){ track.appendChild(card(r,false)); });
+    REVIEWS.forEach(function(r){ track.appendChild(card(r,true)); });
+  }
+  build(); window.nznkRebuildReviews=build;
+
+  var pos=0, boost=0, speed=45, last=0, hovering=false, paused=reduce, visible=false, running=false;
+  var btn=$('#rpause'), path=$('#rpath');
+  function setBtn(){
+    btn.setAttribute('aria-pressed',paused?'true':'false');
+    btn.setAttribute('aria-label',paused?tr('Запустити стрічку'):tr('Зупинити стрічку'));
+    path.setAttribute('d',paused?'M6 4l8 5-8 5z':'M6.5 4v10M11.5 4v10');
+  }
+  function unit(){ var c=track.children; return c[n].offsetLeft-c[0].offsetLeft; }   // ширина одного набору
+  function tick(t){
+    if(!visible){ running=false; return; }
+    var dt=Math.min((t-last)/1000,.1); last=t;
+    if(!paused&&!hovering) pos+=speed*dt;
+    if(Math.abs(boost)>.5){ var d=boost*Math.min(1,dt*7); pos+=d; boost-=d; } else boost=0;
+    var w=unit(); if(w>0){ pos=((pos%w)+w)%w; }
+    track.style.transform='translate3d('+(-pos)+'px,0,0)';
+    requestAnimationFrame(tick);
+  }
+  function start(){ if(!running){ running=true; last=performance.now(); requestAnimationFrame(tick); } }
+  function move(dir){ boost+=dir*(unit()/n); start(); }
+  $('#rnext').addEventListener('click',function(){ move(1); });
+  $('#rprev').addEventListener('click',function(){ move(-1); });
+  btn.addEventListener('click',function(){ paused=!paused; setBtn(); });
+  rail.addEventListener('mouseenter',function(){ hovering=true; });
+  rail.addEventListener('mouseleave',function(){ hovering=false; });
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){ visible=es[0].isIntersecting; if(visible) start(); }).observe(rail);
+  } else { visible=true; start(); }
+  window.nznkSetBtn=setBtn;
+  setBtn();
+  if(paused){ track.style.transform='translate3d(0,0,0)'; }
+})();
+
+// відео в мокапі: при «зменшити рух» не програємо
+(function(){ var hv=document.querySelector('.hbv'); if(hv&&window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){ hv.removeAttribute('autoplay'); hv.pause(); } })();
+
+// документи у модальному вікні
+var dlg=$('#doc'), dTitle=$('#doc-title'), dBody=$('#doc-body');
+var curDoc=null;
+function fillDoc(){
+  var t=document.getElementById('doc-'+curDoc+(lang==='en'?'-en':'')); if(!t) return;
+  dTitle.textContent=t.dataset.title; dBody.innerHTML=''; dBody.appendChild(t.content.cloneNode(true)); dBody.scrollTop=0;
+}
+document.querySelectorAll('[data-doc]').forEach(function(b){
+  b.addEventListener('click',function(){
+    curDoc=b.dataset.doc; fillDoc();
+    document.documentElement.classList.add('lock'); dlg.showModal();
+  });
+});
+dlg.querySelector('.dclose').addEventListener('click',function(){ dlg.close(); });
+dlg.addEventListener('click',function(e){ if(e.target===dlg) dlg.close(); });
+dlg.addEventListener('close',function(){ document.documentElement.classList.remove('lock'); curDoc=null; });
+
+// ---------- мови UA / EN ----------
+var ATTRS=['aria-label','placeholder','alt'];
+function applyTexts(){
+  var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
+    var p=n.parentNode;
+    if(!p||/^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE)$/.test(p.nodeName)||(p.closest&&p.closest('[data-noi18n]'))) return NodeFilter.FILTER_REJECT;
+    return n.nodeValue.trim()?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP;
+  }});
+  var n, en=(lang==='en');
+  while((n=w.nextNode())){
+    if(n.__ua===undefined) n.__ua=n.nodeValue;
+    var k=n.__ua.trim();
+    n.nodeValue=(en&&I18N[k])?n.__ua.replace(k,function(){return I18N[k];}):n.__ua;
+  }
+  document.querySelectorAll('[aria-label],[placeholder],[alt]').forEach(function(el){
+    if(el.closest('[data-noi18n]')) return;
+    ATTRS.forEach(function(a){
+      if(!el.hasAttribute(a)) return;
+      var key='__ua_'+a; if(el[key]===undefined) el[key]=el.getAttribute(a);
+      el.setAttribute(a,(en&&I18N[el[key]])?I18N[el[key]]:el[key]);
+    });
+  });
+  if(document.__uaTitle===undefined) document.__uaTitle=document.title;
+  document.title=(en&&I18N[document.__uaTitle])?I18N[document.__uaTitle]:document.__uaTitle;
+  var md=document.querySelector('meta[name=description]');
+  if(md){ if(md.__ua===undefined) md.__ua=md.getAttribute('content'); md.setAttribute('content',(en&&I18N[md.__ua])?I18N[md.__ua]:md.__ua); }
+}
+var langBox=$('#lang');
+function applyLang(l){
+  lang=(l==='en')?'en':'uk';
+  document.documentElement.lang=lang;
+  langBox.dataset.active=lang;
+  langBox.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed',b.dataset.lang===lang?'true':'false'); });
+  try{ localStorage.setItem('nznk_lang',lang); }catch(e){}
+  applyTexts();
+  render();
+  if(window.nznkRebuildReviews) window.nznkRebuildReviews();
+  if(window.nznkSetBtn) window.nznkSetBtn();
+  send.textContent=tr('Надіслати заявку');
+  say('');
+  if(curDoc) fillDoc();
+}
+langBox.addEventListener('click',function(e){ var b=e.target.closest('button[data-lang]'); if(b && b.dataset.lang!==lang) applyLang(b.dataset.lang); });
+render();
+var savedLang='uk'; try{ savedLang=localStorage.getItem('nznk_lang')||'uk'; }catch(e){}
+if(savedLang==='en') applyLang('en');
+})();
+</script>
+</body>
+</html>
