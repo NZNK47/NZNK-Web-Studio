@@ -219,6 +219,17 @@ legend,label.l{display:block;font-weight:500;font-size:14px;margin-bottom:8px;pa
 textarea.fld{min-height:84px;resize:vertical}
 .row{margin-bottom:14px}
 #other{margin-top:10px}
+.hint{margin:6px 0 0;font-size:13px;color:var(--err)}
+.hint[hidden]{display:none}
+.okp{text-align:center;padding:8px 4px 4px;animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
+.okp[hidden]{display:none}
+.okp h4{margin:0 0 8px;font-size:24px;font-weight:500;letter-spacing:-.03em}
+.okp p{margin:0 auto 20px;color:var(--muted);max-width:34ch}
+.okc{display:block;width:68px;height:68px;margin:6px auto 16px}
+.okc circle{fill:var(--ink);transform-origin:center;animation:okpop .5s cubic-bezier(.3,1.5,.5,1) both}
+.okc path{fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:okdraw .45s ease .35s forwards}
+@keyframes okpop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+@keyframes okdraw{to{stroke-dashoffset:0}}
 .hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
 #status{min-height:22px;margin:12px 0 0;font-size:14px}
 #status.ok{color:var(--ok)}#status.err{color:var(--err)}
@@ -472,13 +483,19 @@ dialog::backdrop{background:rgba(17,17,17,.55);backdrop-filter:blur(4px);-webkit
           <legend>Мета сайту</legend>
           <div class="chips" id="goal-chips" data-multi="1"></div>
         </fieldset>
-        <div class="row"><label class="l" for="name">Ім’я</label><input class="fld" id="name" name="name" type="text" autocomplete="name" required maxlength="80" placeholder="Як до вас звертатись"></div>
-        <div class="row"><label class="l" for="contact">Telegram або телефон</label><input class="fld" id="contact" name="contact" type="text" autocomplete="tel" required maxlength="80" placeholder="@username або +380…"></div>
+        <div class="row"><label class="l" for="name">Ім’я</label><input class="fld" id="name" name="name" type="text" autocomplete="name" required maxlength="80" placeholder="Як до вас звертатись"><p class="hint" id="name-hint" role="alert" hidden data-noi18n></p></div>
+        <div class="row"><label class="l" for="contact">Telegram або телефон</label><input class="fld" id="contact" name="contact" type="text" autocomplete="tel" required maxlength="80" placeholder="@username або +380…"><p class="hint" id="contact-hint" role="alert" hidden data-noi18n></p></div>
         <div class="row"><label class="l" for="comment">Коментар</label><textarea class="fld" id="comment" name="comment" maxlength="600" placeholder="Коротко про бізнес чи побажання"></textarea></div>
         <div class="hp" aria-hidden="true"><label>Не заповнюйте <input type="text" id="website" name="website" tabindex="-1" autocomplete="off"></label></div>
         <button class="btn gold" type="submit" id="send" data-noi18n style="width:100%">Надіслати заявку</button>
         <p id="status" role="status" aria-live="polite" data-noi18n></p>
       </form>
+      <div class="okp" id="okp" hidden role="status" aria-live="polite">
+        <svg class="okc" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="25"/><path d="M15 27l8 8 14-16"/></svg>
+        <h4>Дякуємо за заявку!</h4>
+        <p>Ми отримали вашу заявку й напишемо вам найближчим часом у Telegram або за телефоном.</p>
+        <button class="btn" type="button" id="again">Надіслати ще одну заявку</button>
+      </div>
     </aside>
   </div>
 </div>
@@ -699,14 +716,15 @@ dialog::backdrop{background:rgba(17,17,17,.55);backdrop-filter:blur(4px);-webkit
 </template>
 
 <script>
+// URL веб-застосунку Google Apps Script (див. Code.gs)
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyJYiEQ1nGXcU6nqSKEeWt9VxfF9AWYs61XMGj2OiaveNnYT_BZfxVVaq6uH3qidPz_DA/exec";
+
 (function(){
 'use strict';
-var I18N={"До змісту": "Skip to content", "Основна навігація": "Main navigation", "NZNK Web Studio — на початок": "NZNK Web Studio — back to top", "Портфоліо": "Portfolio", "Послуги та прайс": "Services & pricing", "Відгуки": "Reviews", "Розрахувати сайт": "Get a quote", "Сайти для локального бізнесу": "Websites for local business", "Сайт, який приводить клієнтів, а не просто «є».": "A website that brings you clients, not one that just “exists”.", "Робимо швидкі, гарні сайти для барберів, б’юті-майстрів, кав’ярень і локальних сервісів: із записом, відгуками та сповіщеннями в Telegram. Фіксована ціна, запуск за кілька днів.": "We build fast, beautiful websites for barbers, beauty masters, coffee shops and local services: with booking, reviews and Telegram alerts. Fixed price, launch in a few days.", "Зібрати свій сайт": "Build your website", "Дивитись кейс Iron Hour": "See the Iron Hour case", "барбершопи": "barbershops", "б’юті-майстри": "beauty masters", "кав’ярні": "coffee shops", "локальні сервіси": "local services", "Для кого працюємо": "Who we work for", "Мокап: мобільна версія сайту Iron Hour із записом на 16:30, сповіщення про запис у Telegram і новий відгук клієнта": "Mockup: mobile version of the Iron Hour website with a 16:30 booking, a Telegram booking notification and a new customer review", "Мережа барбершопів · 3 філії": "Barbershop network · 3 branches", "Одна година — і вигляд, і голова в порядку": "One hour — and you look sharp and feel sorted", "Онлайн-запис": "Online booking", "Стрижка + борода": "Haircut + beard", "• 600 ₴": "• 600 UAH", "Сьогодні · вільні слоти": "Today · available slots", "Записатися на 16:30": "Book for 16:30", "Підтвердження прийде в Telegram": "Confirmation will arrive in Telegram", "Щойно": "Just now", "Новий запис із сайту": "New booking from the website", "Олександр • Стрижка + борода • Сьогодні, 16:30": "Oleksandr • Haircut + beard • Today, 16:30", "Новий відгук на сайті": "New review on the website", "«Записався за 30 сек, без дзвінків»": "“Booked in 30 sec, no calls”", "01 / Кейси": "01 / Cases", "Як це виглядає в роботі": "How it looks in action", "Флагманський проєкт і концепти для ніш, у яких ми працюємо найчастіше.": "A flagship project and concepts for the niches we work with most.", "Флагманський кейс": "Flagship case", "Iron Hour — Барбершоп": "Iron Hour — Barbershop", "Повноцінний сайт для мережі барбершопів, який сам приймає записи без дзвінків і переписок у Діректі. Клієнт одразу бачить найближчий вільний час, обирає філію, майстра та зручну годину — а заявка миттєво прилітає вам на пошту.": "A full website for a barbershop chain that takes bookings on its own, with no calls or Instagram DMs. The client instantly sees the nearest free time, picks a branch, a barber and a convenient hour, and the booking lands in your email right away.", "Найближчий вільний час одразу на головному екрані": "Nearest free time right on the main screen", "Зручний вибір філії, послуги та майстра без зайвих застосунків": "Easy choice of branch, service and barber, no extra apps", "Усі записи автоматично зберігаються у вашій таблиці та приходять на пошту": "Every booking is saved to your spreadsheet automatically and sent to your email", "Атмосферне відео + заставка": "Atmospheric video + intro screen", "2 мови (UA / EN)": "2 languages (UA / EN)", "Онлайн-запис без дзвінків": "Online booking, no calls", "Кілька філій та майстрів": "Multiple branches and barbers", "Сповіщення на пошту": "Email notifications", "Особливості кейсу": "Case highlights", "Відкрити сайт": "Open website", "Хочу такий набір →": "I want this setup →", "Вигляд сайту": "Site view", "Запис екрана сайту Iron Hour": "Screen recording of the Iron Hour website", "слот під": "slot for", "із записом екрана": "with a screen recording", "Концепт під замовлення": "Concept to order", "Реальний кейс": "Real case", "Концепт сайту Glow Studio: десктопна версія зліва, мобільна справа": "Glow Studio website concept: desktop version on the left, mobile on the right", "Сайт NZNK KAVA: десктопна версія зліва, мобільна справа": "NZNK KAVA website: desktop version on the left, mobile on the right", "Б’юті-студія": "Beauty studio", "Каталог процедур, форма запису з підтвердженням на Email і відгуки клієнток із зірками.": "A catalog of treatments, a booking form with Email confirmation and star reviews from clients.", "Хочу такий": "I want this", "NZNK KAVA — кав’ярня самообслуговування": "NZNK KAVA — self-service coffee shop", "Сайт кав’ярні з атмосферним відео на першому екрані, світлою/темною темою, інтерактивним меню та розумним збором відгуків гостей прямо на вашу пошту.": "A coffee shop website with an atmospheric video on the first screen, a light/dark theme, an interactive menu and smart collection of guest reviews straight to your email.", "02 / Прайс та замовлення": "02 / Pricing & order", "Зберіть сайт і одразу бачте ціну": "Build your site and see the price instantly", "Оберіть модулі зліва. Сума й заявка оновлюються справа, без прихованих доплат.": "Pick modules on the left. The total and your request update on the right, with no hidden extras.", "Послуги": "Services", "Telegram-автоматизація": "Telegram automation", "$100–$150, оберіть один варіант": "$100–$150, choose one option", "Обов’язкова основа.": "Required base.", "Кошик і заявка": "Cart and request", "Ваш сайт": "Your website", "Разом": "Total", "Сфера діяльності": "Business type", "Своя сфера (необов’язково)": "Your own (optional)", "Своя сфера діяльності": "Your own business type", "Мета сайту": "Website goal", "Ім’я": "Name", "Як до вас звертатись": "How should we address you", "Telegram або телефон": "Telegram or phone", "@username або +380…": "@username or +380…", "Коментар": "Comment", "Коротко про бізнес чи побажання": "Briefly about your business or wishes", "Не заповнюйте": "Do not fill in", "Надіслати заявку": "Send request", "Барбершоп": "Barbershop", "Б’юті-майстер": "Beauty master", "Кав’ярня": "Coffee shop", "Локальний сервіс": "Local service", "Більше записів": "More bookings", "Показати роботи": "Showcase my work", "Бронювання онлайн": "Online booking", "Відгуки й довіра": "Reviews and trust", "Запуск нового бізнесу": "Launching a new business", "03 / Відгуки": "03 / Reviews", "Що кажуть клієнти": "What clients say", "Барбери, б’юті-майстри й власники локальних закладів про роботу з нами.": "Barbers, beauty masters and local business owners on working with us.", "Керування стрічкою відгуків": "Review carousel controls", "Попередній відгук": "Previous review", "Наступний відгук": "Next review", "Відгуки клієнтів": "Client reviews", "Зупинити стрічку": "Pause carousel", "Запустити стрічку": "Play carousel", "Оцінка 5 з 5": "Rating 5 out of 5", "Сайти для барбершопів, б’юті-майстрів, кав’ярень і локальних сервісів. Зручні сайти, які самі приймають записи й заявки.": "Websites for barbershops, beauty masters, coffee shops and local services. Convenient sites that take bookings and requests on their own.", "Контакти": "Contacts", "Документи": "Documents", "Правова інформація": "Legal information", "Політика конфіденційності": "Privacy policy", "Політика файлів cookie": "Cookie policy", "Умови використання": "Terms of use", "© 2026 NZNK Web Studio. Усі права захищено.": "© 2026 NZNK Web Studio. All rights reserved.", "Нагору ↑": "Back to top ↑", "Закрити": "Close", "Модулі обрано. Змініть їх або надішліть заявку.": "Modules selected. Adjust them or send your request.", "Вкажіть ім’я та контакт, щоб ми могли зв’язатися.": "Please enter your name and contact so we can get in touch.", "Надсилаємо…": "Sending…", "Дякуємо! Заявку отримано, напишемо вам найближчим часом.": "Thank you! Request received, we will contact you shortly.", "Не вдалося надіслати. Спробуйте ще раз або напишіть нам у Telegram.": "Could not send. Please try again or message us on Telegram.", "NZNK Web Studio — сайти для локального бізнесу": "NZNK Web Studio — websites for local business", "Сайти для барберів, б’юті-майстрів, кав’ярень і локальних сервісів. Прозорий прайс і конструктор замовлення.": "Websites for barbers, beauty masters, coffee shops and local services. Transparent pricing and an order builder."};
+var I18N={"Вкажіть ім’я":"Please enter your name","Вкажіть Telegram або телефон":"Please enter your Telegram or phone","Дякуємо за заявку!":"Thank you for your request!","Ми отримали вашу заявку й напишемо вам найближчим часом у Telegram або за телефоном.":"We have received your request and will contact you shortly on Telegram or by phone.","Надіслати ще одну заявку":"Send another request","До змісту": "Skip to content", "Основна навігація": "Main navigation", "NZNK Web Studio — на початок": "NZNK Web Studio — back to top", "Портфоліо": "Portfolio", "Послуги та прайс": "Services & pricing", "Відгуки": "Reviews", "Розрахувати сайт": "Get a quote", "Сайти для локального бізнесу": "Websites for local business", "Сайт, який приводить клієнтів, а не просто «є».": "A website that brings you clients, not one that just “exists”.", "Робимо швидкі, гарні сайти для барберів, б’юті-майстрів, кав’ярень і локальних сервісів: із записом, відгуками та сповіщеннями в Telegram. Фіксована ціна, запуск за кілька днів.": "We build fast, beautiful websites for barbers, beauty masters, coffee shops and local services: with booking, reviews and Telegram alerts. Fixed price, launch in a few days.", "Зібрати свій сайт": "Build your website", "Дивитись кейс Iron Hour": "See the Iron Hour case", "барбершопи": "barbershops", "б’юті-майстри": "beauty masters", "кав’ярні": "coffee shops", "локальні сервіси": "local services", "Для кого працюємо": "Who we work for", "Мокап: мобільна версія сайту Iron Hour із записом на 16:30, сповіщення про запис у Telegram і новий відгук клієнта": "Mockup: mobile version of the Iron Hour website with a 16:30 booking, a Telegram booking notification and a new customer review", "Мережа барбершопів · 3 філії": "Barbershop network · 3 branches", "Одна година — і вигляд, і голова в порядку": "One hour — and you look sharp and feel sorted", "Онлайн-запис": "Online booking", "Стрижка + борода": "Haircut + beard", "• 600 ₴": "• 600 UAH", "Сьогодні · вільні слоти": "Today · available slots", "Записатися на 16:30": "Book for 16:30", "Підтвердження прийде в Telegram": "Confirmation will arrive in Telegram", "Щойно": "Just now", "Новий запис із сайту": "New booking from the website", "Олександр • Стрижка + борода • Сьогодні, 16:30": "Oleksandr • Haircut + beard • Today, 16:30", "Новий відгук на сайті": "New review on the website", "«Записався за 30 сек, без дзвінків»": "“Booked in 30 sec, no calls”", "01 / Кейси": "01 / Cases", "Як це виглядає в роботі": "How it looks in action", "Флагманський проєкт і концепти для ніш, у яких ми працюємо найчастіше.": "A flagship project and concepts for the niches we work with most.", "Флагманський кейс": "Flagship case", "Iron Hour — Барбершоп": "Iron Hour — Barbershop", "Повноцінний сайт для мережі барбершопів, який сам приймає записи без дзвінків і переписок у Діректі. Клієнт одразу бачить найближчий вільний час, обирає філію, майстра та зручну годину — а заявка миттєво прилітає вам на пошту.": "A full website for a barbershop chain that takes bookings on its own, with no calls or Instagram DMs. The client instantly sees the nearest free time, picks a branch, a barber and a convenient hour, and the booking lands in your email right away.", "Найближчий вільний час одразу на головному екрані": "Nearest free time right on the main screen", "Зручний вибір філії, послуги та майстра без зайвих застосунків": "Easy choice of branch, service and barber, no extra apps", "Усі записи автоматично зберігаються у вашій таблиці та приходять на пошту": "Every booking is saved to your spreadsheet automatically and sent to your email", "Атмосферне відео + заставка": "Atmospheric video + intro screen", "2 мови (UA / EN)": "2 languages (UA / EN)", "Онлайн-запис без дзвінків": "Online booking, no calls", "Кілька філій та майстрів": "Multiple branches and barbers", "Сповіщення на пошту": "Email notifications", "Особливості кейсу": "Case highlights", "Відкрити сайт": "Open website", "Хочу такий набір →": "I want this setup →", "Вигляд сайту": "Site view", "Запис екрана сайту Iron Hour": "Screen recording of the Iron Hour website", "слот під": "slot for", "із записом екрана": "with a screen recording", "Концепт під замовлення": "Concept to order", "Реальний кейс": "Real case", "Концепт сайту Glow Studio: десктопна версія зліва, мобільна справа": "Glow Studio website concept: desktop version on the left, mobile on the right", "Сайт NZNK KAVA: десктопна версія зліва, мобільна справа": "NZNK KAVA website: desktop version on the left, mobile on the right", "Б’юті-студія": "Beauty studio", "Каталог процедур, форма запису з підтвердженням на Email і відгуки клієнток із зірками.": "A catalog of treatments, a booking form with Email confirmation and star reviews from clients.", "Хочу такий": "I want this", "NZNK KAVA — кав’ярня самообслуговування": "NZNK KAVA — self-service coffee shop", "Сайт кав’ярні з атмосферним відео на першому екрані, світлою/темною темою, інтерактивним меню та розумним збором відгуків гостей прямо на вашу пошту.": "A coffee shop website with an atmospheric video on the first screen, a light/dark theme, an interactive menu and smart collection of guest reviews straight to your email.", "02 / Прайс та замовлення": "02 / Pricing & order", "Зберіть сайт і одразу бачте ціну": "Build your site and see the price instantly", "Оберіть модулі зліва. Сума й заявка оновлюються справа, без прихованих доплат.": "Pick modules on the left. The total and your request update on the right, with no hidden extras.", "Послуги": "Services", "Telegram-автоматизація": "Telegram automation", "$100–$150, оберіть один варіант": "$100–$150, choose one option", "Обов’язкова основа.": "Required base.", "Кошик і заявка": "Cart and request", "Ваш сайт": "Your website", "Разом": "Total", "Сфера діяльності": "Business type", "Своя сфера (необов’язково)": "Your own (optional)", "Своя сфера діяльності": "Your own business type", "Мета сайту": "Website goal", "Ім’я": "Name", "Як до вас звертатись": "How should we address you", "Telegram або телефон": "Telegram or phone", "@username або +380…": "@username or +380…", "Коментар": "Comment", "Коротко про бізнес чи побажання": "Briefly about your business or wishes", "Не заповнюйте": "Do not fill in", "Надіслати заявку": "Send request", "Барбершоп": "Barbershop", "Б’юті-майстер": "Beauty master", "Кав’ярня": "Coffee shop", "Локальний сервіс": "Local service", "Більше записів": "More bookings", "Показати роботи": "Showcase my work", "Бронювання онлайн": "Online booking", "Відгуки й довіра": "Reviews and trust", "Запуск нового бізнесу": "Launching a new business", "03 / Відгуки": "03 / Reviews", "Що кажуть клієнти": "What clients say", "Барбери, б’юті-майстри й власники локальних закладів про роботу з нами.": "Barbers, beauty masters and local business owners on working with us.", "Керування стрічкою відгуків": "Review carousel controls", "Попередній відгук": "Previous review", "Наступний відгук": "Next review", "Відгуки клієнтів": "Client reviews", "Зупинити стрічку": "Pause carousel", "Запустити стрічку": "Play carousel", "Оцінка 5 з 5": "Rating 5 out of 5", "Сайти для барбершопів, б’юті-майстрів, кав’ярень і локальних сервісів. Зручні сайти, які самі приймають записи й заявки.": "Websites for barbershops, beauty masters, coffee shops and local services. Convenient sites that take bookings and requests on their own.", "Контакти": "Contacts", "Документи": "Documents", "Правова інформація": "Legal information", "Політика конфіденційності": "Privacy policy", "Політика файлів cookie": "Cookie policy", "Умови використання": "Terms of use", "© 2026 NZNK Web Studio. Усі права захищено.": "© 2026 NZNK Web Studio. All rights reserved.", "Нагору ↑": "Back to top ↑", "Закрити": "Close", "Модулі обрано. Змініть їх або надішліть заявку.": "Modules selected. Adjust them or send your request.", "Вкажіть ім’я та контакт, щоб ми могли зв’язатися.": "Please enter your name and contact so we can get in touch.", "Надсилання…": "Sending…", "Дякуємо! Заявку отримано, напишемо вам найближчим часом.": "Thank you! Request received, we will contact you shortly.", "Не вдалося надіслати. Спробуйте ще раз або напишіть нам у Telegram.": "Could not send. Please try again or message us on Telegram.", "NZNK Web Studio — сайти для локального бізнесу": "NZNK Web Studio — websites for local business", "Сайти для барберів, б’юті-майстрів, кав’ярень і локальних сервісів. Прозорий прайс і конструктор замовлення.": "Websites for barbers, beauty masters, coffee shops and local services. Transparent pricing and an order builder."};
 var lang='uk';
 function tr(x){ return (lang==='en' && I18N[x]) ? I18N[x] : x; }
 function L(o,k){ return (lang==='en' && o.en) ? o.en[k] : o[k]; }
-// Налаштування: вставте URL вашого Google Apps Script (Web app) або іншого POST-ендпоінта
-var ENDPOINT = '';
 
 var SERVICES = [
   {id:'base',   name:'Базовий сайт-візитка', desc:'Адаптивний сайт на одну сторінку: головний екран, послуги, контакти.', price:300, base:true,
@@ -824,30 +842,50 @@ form.addEventListener('submit',async function(e){
   e.preventDefault();
   if($('#website').value){ return; } // honeypot: боти заповнюють приховане поле
   var name=$('#name'), contact=$('#contact'), bad=false;
-  [name,contact].forEach(function(f){ var inv=!f.value.trim(); f.setAttribute('aria-invalid',inv?'true':'false'); if(inv&&!bad){ f.focus(); } bad=bad||inv; });
-  if(bad){ say(tr('Вкажіть ім’я та контакт, щоб ми могли зв’язатися.'),'err'); return; }
+  [[name,'Вкажіть ім’я'],[contact,'Вкажіть Telegram або телефон']].forEach(function(p){
+    var f=p[0], inv=!f.value.trim(), h=$('#'+f.id+'-hint');
+    f.setAttribute('aria-invalid',inv?'true':'false');
+    h.hidden=!inv; h.textContent=inv?tr(p[1]):'';
+    if(inv&&!bad){ f.focus(); }
+    bad=bad||inv;
+  });
+  if(bad) return;
+
+  var chip=document.querySelector('#niche-chips .chip[aria-pressed=true]');
+  var chosen=SERVICES.filter(function(s){return sel[s.id]});
   var payload={
-    services: SERVICES.filter(function(s){return sel[s.id]}).map(function(s){return {id:s.id,name:s.name,price:s.price}}),
-    total: update(),
-    niche: $('#other').value.trim() || ((document.querySelector('#niche-chips .chip[aria-pressed=true]')||{dataset:{}}).dataset.v||''),
-    goals: Array.prototype.map.call(document.querySelectorAll('#goal-chips .chip[aria-pressed=true]'),function(c){return c.dataset.v}),
-    name:name.value.trim(), contact:contact.value.trim(), comment:$('#comment').value.trim(),
-    source:'nznk-web-studio-landing', lang:lang, sentAt:new Date().toISOString()
+    name:name.value.trim(),
+    contact:contact.value.trim(),
+    niche:[chip?chip.dataset.v:'', $('#other').value.trim()].filter(Boolean).join(', '),   // тег + «Своя сфера»
+    goals:Array.prototype.map.call(document.querySelectorAll('#goal-chips .chip[aria-pressed=true]'),function(c){return c.dataset.v}).join(', '),
+    modules:chosen.map(function(s){return s.name}).join(', '),                              // включно з базовим і Telegram-опцією
+    total:update(),
+    comment:$('#comment').value.trim(),
+    lang:lang, source:'nznk-web-studio-landing', sentAt:new Date().toISOString()
   };
-  send.disabled=true; send.textContent=tr('Надсилаємо…'); say('');
+
+  send.disabled=true; send.setAttribute('aria-busy','true'); send.textContent=tr('Надсилання…'); say('');
   try{
-    if(ENDPOINT){
-      // text/plain уникає CORS preflight, зручно для Google Apps Script
-      var r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
-      if(!r.ok) throw new Error('HTTP '+r.status);
-    } else { await new Promise(function(res){setTimeout(res,700)}); console.info('Заявка (ENDPOINT не задано):',payload); }
-    say(tr('Дякуємо! Заявку отримано, напишемо вам найближчим часом.'),'ok');
-    form.reset(); document.querySelectorAll('.chip').forEach(function(c){c.setAttribute('aria-pressed','false')});
+    if(/^https?:\/\//.test(GOOGLE_SCRIPT_URL)){
+      // text/plain не викликає CORS-preflight, який Google Apps Script не обробляє
+      var res=await fetch(GOOGLE_SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
+      if(!res.ok) throw new Error('HTTP '+res.status);
+      var out=null; try{ out=await res.json(); }catch(_){}
+      if(out && out.ok===false) throw new Error(out.error||'server');
+    } else {
+      await new Promise(function(r){setTimeout(r,700)});   // URL ще не вставлено: лише імітація
+      console.info('Заявка (GOOGLE_SCRIPT_URL не задано):',payload);
+    }
+    form.reset();
+    document.querySelectorAll('#lead .chip').forEach(function(c){c.setAttribute('aria-pressed','false')});
+    form.hidden=true; $('#okp').hidden=false; $('#okp').scrollIntoView({block:'nearest',behavior:'smooth'});
   }catch(err){
+    console.error(err);
     say(tr('Не вдалося надіслати. Спробуйте ще раз або напишіть нам у Telegram.'),'err');
-  }finally{ send.disabled=false; send.textContent=tr('Надіслати заявку'); }
+  }finally{ send.disabled=false; send.removeAttribute('aria-busy'); send.textContent=tr('Надіслати заявку'); }
 });
-['name','contact'].forEach(function(id){ $('#'+id).addEventListener('input',function(){this.setAttribute('aria-invalid','false')}); });
+$('#again').addEventListener('click',function(){ $('#okp').hidden=true; form.hidden=false; $('#name').focus(); });
+['name','contact'].forEach(function(id){ $('#'+id).addEventListener('input',function(){ this.setAttribute('aria-invalid','false'); var h=$('#'+id+'-hint'); h.hidden=true; h.textContent=''; }); });
 
 // reveal
 var io='IntersectionObserver' in window ? new IntersectionObserver(function(es){es.forEach(function(en){
@@ -987,6 +1025,7 @@ function applyLang(l){
   if(window.nznkSetBtn) window.nznkSetBtn();
   send.textContent=tr('Надіслати заявку');
   say('');
+  ['name','contact'].forEach(function(id){ var h=$('#'+id+'-hint'); h.hidden=true; h.textContent=''; });
   if(curDoc) fillDoc();
 }
 langBox.addEventListener('click',function(e){ var b=e.target.closest('button[data-lang]'); if(b && b.dataset.lang!==lang) applyLang(b.dataset.lang); });
