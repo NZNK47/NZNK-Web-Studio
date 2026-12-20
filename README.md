@@ -1,20 +1,25 @@
-# NZNK Web Studio — лендінг
+# NZNK Web Studio: лендінг
 
-Статичний сайт в одному файлі: `index.html` (HTML, CSS і JS всередині). Збирати нічого не потрібно.
+Статичний сайт в одному файлі `index.html` (HTML, CSS і JS всередині). Збирати нічого не потрібно.
 
 ## Запуск
 - Локально: відкрийте `index.html` у браузері.
-- Хостинг: завантажте папку на Netlify, Vercel, Cloudflare Pages, GitHub Pages або звичайний хостинг. `index.html` має лежати в корені.
+- Хостинг: завантажте файли на Vercel, Netlify, Cloudflare Pages, GitHub Pages або звичайний хостинг. `index.html` має бути в корені.
 
-## Що налаштувати перед запуском
-1. **Форма заявки.** У `index.html` знайдіть `const GOOGLE_SCRIPT_URL = "СЮДИ_ВСТАВИТИ_URL_ВЕБДОДАТКУ";` і вставте URL вашого веб-застосунку. Код скрипта лежить у `apps-script/Code.gs` (інструкція в коментарі на початку файлу). URL уже вставлено. Якщо створите нове розгортання скрипта, замініть його.
-2. **Відгуки.** Тексти в масиві `REVIEWS` є зразками. Замініть їх на реальні.
-3. **Посилання на кейси.** Картка Iron Hour веде на ironhour.netlify.app. У картках NZNK KAVA та Glow Studio окремих посилань на сайт немає, за потреби додайте їх.
-4. **Юридичні тексти** (Конфіденційність, Cookie, Умови) переглянте з юристом.
-5. **Favicon.** Зараз вбудований у `index.html`; `favicon.svg` лежить поруч для зручності. За бажання підключіть його тегом `<link rel="icon" href="favicon.svg">`.
+## Заявки (Google Apps Script)
+Код лежить у `apps-script/Code.gs`. Він записує заявку в таблицю (є колонка «Джерело (UTM)») і надсилає лист на `NOTIFICATION_EMAIL`.
+Після оновлення коду: запустіть `testNotification`, дайте дозволи, потім Розгорнути → Керувати розгортаннями → Редагувати → Нова версія.
+URL веб-застосунку вставлений у `GOOGLE_SCRIPT_URL` в `index.html`.
 
-## Зовнішні ресурси (потрібен інтернет)
-Google Fonts (Instrument Sans) і відео, зображення з Cloudinary.
+## Аналітика
+- GA4: `G-FYRGQTN03R`, Microsoft Clarity: `zvz8qwp5fn`. Обидва вмикаються лише після натискання «Добре» в cookie-банері (Consent Mode).
+- Події GA4: `cta_click`, `add_to_cart` / `remove_from_cart` (модулі калькулятора), `generate_lead` (з `value` = сума).
+- UTM: `utm_source`, `utm_medium`, `utm_campaign` зберігаються в sessionStorage й потрапляють у заявку в полі `source`.
+  Приклад посилання: `https://ваш-сайт/?utm_source=kava&utm_medium=qr&utm_campaign=sticker`
 
-## Мови
-Перемикач UA / EN у шапці; вибір зберігається в браузері.
+## Перед публікацією
+1. Замініть зразкові відгуки в масиві `REVIEWS` на реальні.
+2. Покажіть юристу Політику конфіденційності, Cookie та Умови використання.
+
+## Зовнішні ресурси
+Google Fonts, Cloudinary (відео й зображення), Google Analytics, Microsoft Clarity.
