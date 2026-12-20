@@ -219,13 +219,22 @@ legend,label.l{display:block;font-weight:500;font-size:14px;margin-bottom:8px;pa
 textarea.fld{min-height:84px;resize:vertical}
 .row{margin-bottom:14px}
 #other{margin-top:10px}
-.cb{position:fixed;z-index:90;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(420px,calc(100vw - 32px));display:flex;gap:14px;align-items:center;padding:14px 16px;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:12px;box-shadow:0 22px 50px -22px rgba(0,0,0,.5);font-size:13.5px;line-height:1.45;animation:cbin .6s cubic-bezier(.2,.7,.2,1) both;transition:opacity .35s,transform .35s}
+.cb{position:fixed;z-index:90;right:24px;bottom:calc(24px + env(safe-area-inset-bottom,0px));width:min(440px,calc(100vw - 48px));padding:18px 20px;background:#141414;color:#F3E6D3;border:1px solid rgba(255,255,255,.12);border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.28);font-size:14px;line-height:1.5;animation:cbin .8s cubic-bezier(.2,.7,.2,1) both;transition:opacity .35s,transform .35s}
 .cb[hidden]{display:none}
-.cb.out{opacity:0;transform:translateY(12px)}
-.cb p{margin:0;flex:1;color:var(--muted)}
-.cb .lk{display:inline;background:none;border:0;padding:0;font:inherit;color:var(--text);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.cb .btn{flex:none;min-height:38px;padding:0 18px;font-size:14px}
-@keyframes cbin{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.cb.out{opacity:0;transform:translateY(14px)}
+.cb p{margin:0 0 14px}
+.cb .lk{display:inline;background:none;border:0;padding:0;font:inherit;color:#fff;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.cb .lk:hover{color:#F3E6D3}
+.cb :focus-visible{outline-color:#F3E6D3}
+.cbb{display:flex;align-items:center;gap:8px}
+.cbtn{min-height:40px;padding:0 20px;border-radius:8px;font:600 14px var(--sans);cursor:pointer;transition:background .2s,color .2s,transform .2s,opacity .2s}
+.cbtn:active{transform:scale(.97)}
+.cbtn.ok{background:#F3E6D3;border:1px solid #F3E6D3;color:#141414}
+.cbtn.ok:hover{background:#fff;border-color:#fff}
+.cbtn.off{background:transparent;border:1px solid transparent;color:rgba(243,230,211,.7);font-weight:500}
+.cbtn.off:hover{color:#F3E6D3;background:rgba(255,255,255,.06)}
+@media(max-width:640px){.cb{left:0;right:0;margin:0 auto}}
+@keyframes cbin{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
 .hint{margin:6px 0 0;font-size:13px;color:var(--err)}
 .hint[hidden]{display:none}
 .okp{text-align:center;padding:8px 4px 4px;animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
@@ -295,32 +304,55 @@ dialog::backdrop{background:rgba(17,17,17,.55);backdrop-filter:blur(4px);-webkit
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rv{opacity:1;transform:none}}
 </style>
 <noscript><style>#preloader{display:none!important}html.loading{overflow:auto}</style></noscript>
-<!-- Аналітика: Google Analytics 4 і Microsoft Clarity. Працюють із Consent Mode: дозволу на cookie немає, доки відвідувач не натисне «Добре» -->
+<!-- Аналітика: GA4 і Microsoft Clarity запускаються одразу при завантаженні (модель інформування + opt-out).
+     Якщо відвідувач раніше натиснув «Вимкнути», вони не завантажуються. -->
 <script>
 (function(){
+  var GA_ID='G-FYRGQTN03R', CLARITY_ID='zvz8qwp5fn';
+  var saved=null; try{ saved=localStorage.getItem('nznk_consent'); }catch(e){}
   window.dataLayer=window.dataLayer||[];
   window.gtag=function(){ dataLayer.push(arguments); };
-  gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',wait_for_update:500});
 
-  // Microsoft Clarity вантажиться лише після згоди
-  window.nznkLoadClarity=function(){
+  function loadGA(){
+    var s=document.createElement('script'); s.async=true;
+    s.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;
+    document.head.appendChild(s);
+    gtag('js',new Date()); gtag('config',GA_ID);
+  }
+  function loadClarity(){
     if(window.__clarityLoaded) return; window.__clarityLoaded=true;
-    (function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","zvz8qwp5fn");
-    try{ window.clarity('consentv2',{ad_Storage:'denied',analytics_Storage:'granted'}); }catch(e){}
-  };
-  window.nznkGrantConsent=function(){
-    try{ localStorage.setItem('nznk_consent','granted'); }catch(e){}
-    gtag('consent','update',{analytics_storage:'granted'});
-    window.nznkLoadClarity();
-  };
-  var saved=null; try{ saved=localStorage.getItem('nznk_consent'); }catch(e){}
-  if(saved==='granted'){ gtag('consent','update',{analytics_storage:'granted'}); window.nznkLoadClarity(); }
+    (function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script",CLARITY_ID);
+  }
+  function expireCookies(){   // прибираємо аналітичні cookie, які вже встигли з’явитись
+    var host=location.hostname, parts=host.split('.'), doms=['',host,'.'+host];
+    if(parts.length>2) doms.push('.'+parts.slice(-2).join('.'));
+    document.cookie.split(';').forEach(function(c){
+      var n=c.split('=')[0].trim();
+      if(!/^(_ga|_gid|_clck|_clsk)/.test(n)) return;
+      doms.forEach(function(d){ document.cookie=n+'=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/'+(d?';domain='+d:''); });
+    });
+  }
 
-  gtag('js',new Date());
-  gtag('config','G-FYRGQTN03R');
+  // «Добре»: просто зберігаємо вибір
+  window.nznkAnalyticsOn=function(){
+    try{ localStorage.setItem('nznk_consent','accepted'); }catch(e){}
+  };
+  // «Вимкнути»: зберігаємо відмову й зупиняємо трекінг
+  window.nznkAnalyticsOff=function(){
+    try{ localStorage.setItem('nznk_consent','declined'); }catch(e){}
+    window['ga-disable-'+GA_ID]=true;
+    try{ gtag('consent','update',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'}); }catch(e){}
+    try{ if(window.clarity){ window.clarity('consentv2',{ad_Storage:'denied',analytics_Storage:'denied'}); window.clarity('stop'); } }catch(e){}
+    expireCookies();
+  };
+
+  if(saved==='declined'){
+    window['ga-disable-'+GA_ID]=true;      // відмова збережена: нічого не завантажуємо
+  } else {
+    loadGA(); loadClarity();
+  }
 })();
 </script>
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-FYRGQTN03R"></script>
 </head>
 <body>
 <div id="preloader" role="status" aria-live="polite" aria-label="Завантаження сторінки"><div class="pl-logo" aria-hidden="true"><b>NZNK</b> Web Studio</div></div>
@@ -573,8 +605,11 @@ dialog::backdrop{background:rgba(17,17,17,.55);backdrop-filter:blur(4px);-webkit
 </footer>
 
 <div class="cb" id="cb" role="region" aria-label="Повідомлення про cookie" hidden>
-  <p>Ми використовуємо cookie для аналітики, щоб покращувати сайт. <button class="lk" type="button" data-doc="cookies" aria-haspopup="dialog">Політика файлів cookie</button></p>
-  <button class="btn gold" type="button" id="cb-ok">Добре</button>
+  <p>Ми використовуємо cookie для аналітики роботи сайту. Детальніше — у <button class="lk" type="button" data-doc="cookies" aria-haspopup="dialog">Політиці файлів cookie</button>.</p>
+  <div class="cbb">
+    <button class="cbtn ok" type="button" id="cb-ok">Добре</button>
+    <button class="cbtn off" type="button" id="cb-off">Вимкнути</button>
+  </div>
 </div>
 
 <dialog id="doc" aria-labelledby="doc-title">
@@ -613,7 +648,7 @@ dialog::backdrop{background:rgba(17,17,17,.55);backdrop-filter:blur(4px);-webkit
   <ul>
     <li>Із форми заявки: ім’я, Telegram або телефон, коментар, сфера діяльності, мета сайту, обрані послуги та розрахована сума.</li>
     <li>Технічні дані (IP-адреса, тип браузера, час візиту), які автоматично отримують хостинг і сервіси, що завантажують ресурси сайту.</li>
-    <li>Джерело переходу на сайт (UTM-мітки з посилання, якщо вони є), яке додається до заявки, і знеособлена статистика відвідувань, якщо ви погодились на аналітичні cookie.</li>
+    <li>Джерело переходу на сайт (UTM-мітки з посилання, якщо вони є), яке додається до заявки, і знеособлена статистика відвідувань, якщо ви не вимкнули аналітику.</li>
   </ul>
   <h3>Навіщо ми це робимо</h3>
   <ul>
@@ -624,7 +659,7 @@ dialog::backdrop{background:rgba(17,17,17,.55);backdrop-filter:blur(4px);-webkit
   <h3>Підстава обробки</h3>
   <p>Ваша згода, яку ви надаєте, надсилаючи заявку, та потреба вжити заходів до укладення договору на ваш запит. Ми не збираємо дані без вашої участі й не продаємо їх.</p>
   <h3>Кому дані можуть передаватися</h3>
-  <p>Лише сервісам, потрібним для роботи сайту й обробки заявок: інструментам для збору заявок (наприклад, Google Таблиці), хостингу, а також сервісам, що віддають шрифти й відео (Google Fonts, Cloudinary), і сервісам аналітики (Google Analytics, Microsoft Clarity) за вашою згодою. Ці сервіси діють за власними політиками конфіденційності.</p>
+  <p>Лише сервісам, потрібним для роботи сайту й обробки заявок: інструментам для збору заявок (наприклад, Google Таблиці), хостингу, а також сервісам, що віддають шрифти й відео (Google Fonts, Cloudinary), і сервісам аналітики (Google Analytics, Microsoft Clarity), доки ви не вимкнули аналітику. Ці сервіси діють за власними політиками конфіденційності.</p>
   <h3>Скільки ми зберігаємо дані</h3>
   <p>Не довше, ніж це потрібно для зазначених цілей, або доки ви не попросите видалити їх.</p>
   <h3>Ваші права</h3>
@@ -639,15 +674,15 @@ dialog::backdrop{background:rgba(17,17,17,.55);backdrop-filter:blur(4px);-webkit
   <p>Cookie — це невеликі файли, які сайт або сторонній сервіс може зберегти у вашому браузері, щоб запам’ятати налаштування або зібрати статистику.</p>
   <h3>Що використовує цей сайт</h3>
   <ul>
-    <li>Аналітика, лише за вашою згодою: Google Analytics 4 і Microsoft Clarity. Вони можуть зберігати cookie й збирати знеособлені дані про відвідування: сторінки, кліки, прокручування, тип пристрою й браузера, країну та джерело переходу.</li>
+    <li>Аналітика: Google Analytics 4 і Microsoft Clarity. Вони можуть зберігати cookie й збирати знеособлені дані про відвідування: сторінки, кліки, прокручування, тип пристрою й браузера, країну та джерело переходу.</li>
     <li>Рекламні cookie не використовуються, і ми не відстежуємо вас між сайтами для реклами.</li>
     <li>Сторінка завантажує шрифти (Google Fonts), відео й зображення (Cloudinary). Ці сервіси можуть отримувати технічні дані про запит, зокрема IP-адресу, і керуються власними політиками.</li>
     <li>Щоб запам’ятати обрану мову й ваш вибір щодо cookie, сайт зберігає невеликі значення в локальному сховищі браузера. UTM-мітки з посилання зберігаються лише на час сесії.</li>
   </ul>
-  <h3>Ваша згода</h3>
-  <p>Натискаючи «Добре» в банері, ви погоджуєтесь на аналітичні cookie. Доки ви цього не зробили, Microsoft Clarity не завантажується, а Google Analytics не зберігає cookie у вашому браузері й може отримувати лише знеособлені технічні сигнали без них.</p>
+  <h3>Ваш вибір</h3>
+  <p>Аналітика вмикається під час завантаження сторінки. У банері ви можете натиснути «Добре» (залишити як є) або «Вимкнути»: тоді ми збережемо вашу відмову в браузері, припинимо збір статистики й видалимо наші аналітичні cookie.</p>
   <h3>Як керувати cookie</h3>
-  <p>У налаштуваннях браузера можна переглянути, заблокувати або видалити cookie. Щоб відкликати згоду, видаліть cookie й дані цього сайту в браузері: банер з’явиться знову. Сайт працюватиме й без cookie.</p>
+  <p>У налаштуваннях браузера можна переглянути, заблокувати або видалити cookie. Щоб змінити вибір, видаліть cookie й дані цього сайту в браузері: банер з’явиться знову. Сайт працюватиме й без cookie.</p>
   <h3>Зміни</h3>
   <p>Якщо ми додамо нові сервіси з cookie, ми оновимо цю політику й запитаємо вашу згоду, де це потрібно. Питання: <a href="mailto:fopnyzhnyka@gmail.com">fopnyzhnyka@gmail.com</a>.</p>
 </template>
@@ -704,7 +739,7 @@ dialog::backdrop{background:rgba(17,17,17,.55);backdrop-filter:blur(4px);-webkit
   <ul>
     <li>From the request form: name, Telegram or phone, comment, business type, website goal, selected services and the calculated total.</li>
     <li>Technical data (IP address, browser type, time of visit) that the hosting and the services loading the site’s resources receive automatically.</li>
-    <li>The source of your visit (UTM tags from the link, if present), which is added to the request, and anonymised visit statistics if you agreed to analytics cookies.</li>
+    <li>The source of your visit (UTM tags from the link, if present), which is added to the request, and anonymised visit statistics unless you turn analytics off.</li>
   </ul>
   <h3>Why we do it</h3>
   <ul>
@@ -715,7 +750,7 @@ dialog::backdrop{background:rgba(17,17,17,.55);backdrop-filter:blur(4px);-webkit
   <h3>Legal basis</h3>
   <p>Your consent, which you give by submitting the request, and the need to take steps at your request before entering into a contract. We do not collect data without your involvement and we do not sell it.</p>
   <h3>Who the data may be shared with</h3>
-  <p>Only services needed to run the website and process requests: request collection tools (for example, Google Sheets), hosting, services that serve fonts and video (Google Fonts, Cloudinary), and analytics services (Google Analytics, Microsoft Clarity) with your consent. These services operate under their own privacy policies.</p>
+  <p>Only services needed to run the website and process requests: request collection tools (for example, Google Sheets), hosting, services that serve fonts and video (Google Fonts, Cloudinary), and analytics services (Google Analytics, Microsoft Clarity) unless you turn analytics off. These services operate under their own privacy policies.</p>
   <h3>How long we keep data</h3>
   <p>No longer than needed for the stated purposes, or until you ask us to delete it.</p>
   <h3>Your rights</h3>
@@ -729,15 +764,15 @@ dialog::backdrop{background:rgba(17,17,17,.55);backdrop-filter:blur(4px);-webkit
   <p>Cookies are small files that a website or a third-party service can store in your browser to remember settings or collect statistics.</p>
   <h3>What this website uses</h3>
   <ul>
-    <li>Analytics, only with your consent: Google Analytics 4 and Microsoft Clarity. They may store cookies and collect anonymised visit data: pages, clicks, scrolling, device and browser type, country and the source of your visit.</li>
+    <li>Analytics: Google Analytics 4 and Microsoft Clarity. They may store cookies and collect anonymised visit data: pages, clicks, scrolling, device and browser type, country and the source of your visit.</li>
     <li>Advertising cookies are not used, and we do not track you across websites for advertising.</li>
     <li>The page loads fonts (Google Fonts), video and images (Cloudinary). These services may receive technical data about the request, including your IP address, and are governed by their own policies.</li>
     <li>To remember your chosen language and your cookie choice, the site stores small values in your browser’s local storage. UTM tags from the link are kept for the duration of the session only.</li>
   </ul>
-  <h3>Your consent</h3>
-  <p>By clicking “Got it” in the banner you agree to analytics cookies. Until you do, Microsoft Clarity is not loaded, and Google Analytics does not store cookies in your browser and may only receive anonymised technical signals without them.</p>
+  <h3>Your choice</h3>
+  <p>Analytics starts when the page loads. In the banner you can click “Got it” (keep as is) or “Turn off”: we will then save your refusal in your browser, stop collecting statistics and delete our analytics cookies.</p>
   <h3>How to manage cookies</h3>
-  <p>In your browser settings you can view, block or delete cookies. To withdraw consent, delete this site’s cookies and data in your browser: the banner will appear again. The site works without cookies too.</p>
+  <p>In your browser settings you can view, block or delete cookies. To change your choice, delete this site’s cookies and data in your browser: the banner will appear again. The site works without cookies too.</p>
   <h3>Changes</h3>
   <p>If we add new services that use cookies, we will update this policy and ask for your consent where required. Questions: <a href="mailto:fopnyzhnyka@gmail.com">fopnyzhnyka@gmail.com</a>.</p>
 </template>
@@ -769,7 +804,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyJYiEQ1nGXcU
 
 (function(){
 'use strict';
-var I18N={"Повідомлення про cookie":"Cookie notice","Ми використовуємо cookie для аналітики, щоб покращувати сайт.":"We use cookies for analytics to improve the site.","Добре":"Got it","Вкажіть ім’я":"Please enter your name","Вкажіть Telegram або телефон":"Please enter your Telegram or phone","Дякуємо за заявку!":"Thank you for your request!","Ми отримали вашу заявку й напишемо вам найближчим часом у Telegram або за телефоном.":"We have received your request and will contact you shortly on Telegram or by phone.","Надіслати ще одну заявку":"Send another request","До змісту": "Skip to content", "Основна навігація": "Main navigation", "NZNK Web Studio — на початок": "NZNK Web Studio — back to top", "Портфоліо": "Portfolio", "Послуги та прайс": "Services & pricing", "Відгуки": "Reviews", "Розрахувати сайт": "Get a quote", "Сайти для локального бізнесу": "Websites for local business", "Сайт, який приводить клієнтів, а не просто «є».": "A website that brings you clients, not one that just “exists”.", "Робимо швидкі, гарні сайти для барберів, б’юті-майстрів, кав’ярень і локальних сервісів: із записом, відгуками та сповіщеннями в Telegram. Фіксована ціна, запуск за кілька днів.": "We build fast, beautiful websites for barbers, beauty masters, coffee shops and local services: with booking, reviews and Telegram alerts. Fixed price, launch in a few days.", "Зібрати свій сайт": "Build your website", "Дивитись кейс Iron Hour": "See the Iron Hour case", "барбершопи": "barbershops", "б’юті-майстри": "beauty masters", "кав’ярні": "coffee shops", "локальні сервіси": "local services", "Для кого працюємо": "Who we work for", "Мокап: мобільна версія сайту Iron Hour із записом на 16:30, сповіщення про запис у Telegram і новий відгук клієнта": "Mockup: mobile version of the Iron Hour website with a 16:30 booking, a Telegram booking notification and a new customer review", "Мережа барбершопів · 3 філії": "Barbershop network · 3 branches", "Одна година — і вигляд, і голова в порядку": "One hour — and you look sharp and feel sorted", "Онлайн-запис": "Online booking", "Стрижка + борода": "Haircut + beard", "• 600 ₴": "• 600 UAH", "Сьогодні · вільні слоти": "Today · available slots", "Записатися на 16:30": "Book for 16:30", "Підтвердження прийде в Telegram": "Confirmation will arrive in Telegram", "Щойно": "Just now", "Новий запис із сайту": "New booking from the website", "Олександр • Стрижка + борода • Сьогодні, 16:30": "Oleksandr • Haircut + beard • Today, 16:30", "Новий відгук на сайті": "New review on the website", "«Записався за 30 сек, без дзвінків»": "“Booked in 30 sec, no calls”", "01 / Кейси": "01 / Cases", "Як це виглядає в роботі": "How it looks in action", "Флагманський проєкт і концепти для ніш, у яких ми працюємо найчастіше.": "A flagship project and concepts for the niches we work with most.", "Флагманський кейс": "Flagship case", "Iron Hour — Барбершоп": "Iron Hour — Barbershop", "Повноцінний сайт для мережі барбершопів, який сам приймає записи без дзвінків і переписок у Діректі. Клієнт одразу бачить найближчий вільний час, обирає філію, майстра та зручну годину — а заявка миттєво прилітає вам на пошту.": "A full website for a barbershop chain that takes bookings on its own, with no calls or Instagram DMs. The client instantly sees the nearest free time, picks a branch, a barber and a convenient hour, and the booking lands in your email right away.", "Найближчий вільний час одразу на головному екрані": "Nearest free time right on the main screen", "Зручний вибір філії, послуги та майстра без зайвих застосунків": "Easy choice of branch, service and barber, no extra apps", "Усі записи автоматично зберігаються у вашій таблиці та приходять на пошту": "Every booking is saved to your spreadsheet automatically and sent to your email", "Атмосферне відео + заставка": "Atmospheric video + intro screen", "2 мови (UA / EN)": "2 languages (UA / EN)", "Онлайн-запис без дзвінків": "Online booking, no calls", "Кілька філій та майстрів": "Multiple branches and barbers", "Сповіщення на пошту": "Email notifications", "Особливості кейсу": "Case highlights", "Відкрити сайт": "Open website", "Хочу такий набір →": "I want this setup →", "Вигляд сайту": "Site view", "Запис екрана сайту Iron Hour": "Screen recording of the Iron Hour website", "слот під": "slot for", "із записом екрана": "with a screen recording", "Концепт під замовлення": "Concept to order", "Реальний кейс": "Real case", "Концепт сайту Glow Studio: десктопна версія зліва, мобільна справа": "Glow Studio website concept: desktop version on the left, mobile on the right", "Сайт NZNK KAVA: десктопна версія зліва, мобільна справа": "NZNK KAVA website: desktop version on the left, mobile on the right", "Б’юті-студія": "Beauty studio", "Каталог процедур, форма запису з підтвердженням на Email і відгуки клієнток із зірками.": "A catalog of treatments, a booking form with Email confirmation and star reviews from clients.", "Хочу такий": "I want this", "NZNK KAVA — кав’ярня самообслуговування": "NZNK KAVA — self-service coffee shop", "Сайт кав’ярні з атмосферним відео на першому екрані, світлою/темною темою, інтерактивним меню та розумним збором відгуків гостей прямо на вашу пошту.": "A coffee shop website with an atmospheric video on the first screen, a light/dark theme, an interactive menu and smart collection of guest reviews straight to your email.", "02 / Прайс та замовлення": "02 / Pricing & order", "Зберіть сайт і одразу бачте ціну": "Build your site and see the price instantly", "Оберіть модулі зліва. Сума й заявка оновлюються справа, без прихованих доплат.": "Pick modules on the left. The total and your request update on the right, with no hidden extras.", "Послуги": "Services", "Telegram-автоматизація": "Telegram automation", "$100–$150, оберіть один варіант": "$100–$150, choose one option", "Обов’язкова основа.": "Required base.", "Кошик і заявка": "Cart and request", "Ваш сайт": "Your website", "Разом": "Total", "Сфера діяльності": "Business type", "Своя сфера (необов’язково)": "Your own (optional)", "Своя сфера діяльності": "Your own business type", "Мета сайту": "Website goal", "Ім’я": "Name", "Як до вас звертатись": "How should we address you", "Telegram або телефон": "Telegram or phone", "@username або +380…": "@username or +380…", "Коментар": "Comment", "Коротко про бізнес чи побажання": "Briefly about your business or wishes", "Не заповнюйте": "Do not fill in", "Надіслати заявку": "Send request", "Барбершоп": "Barbershop", "Б’юті-майстер": "Beauty master", "Кав’ярня": "Coffee shop", "Локальний сервіс": "Local service", "Більше записів": "More bookings", "Показати роботи": "Showcase my work", "Бронювання онлайн": "Online booking", "Відгуки й довіра": "Reviews and trust", "Запуск нового бізнесу": "Launching a new business", "03 / Відгуки": "03 / Reviews", "Що кажуть клієнти": "What clients say", "Барбери, б’юті-майстри й власники локальних закладів про роботу з нами.": "Barbers, beauty masters and local business owners on working with us.", "Керування стрічкою відгуків": "Review carousel controls", "Попередній відгук": "Previous review", "Наступний відгук": "Next review", "Відгуки клієнтів": "Client reviews", "Зупинити стрічку": "Pause carousel", "Запустити стрічку": "Play carousel", "Оцінка 5 з 5": "Rating 5 out of 5", "Сайти для барбершопів, б’юті-майстрів, кав’ярень і локальних сервісів. Зручні сайти, які самі приймають записи й заявки.": "Websites for barbershops, beauty masters, coffee shops and local services. Convenient sites that take bookings and requests on their own.", "Контакти": "Contacts", "Документи": "Documents", "Правова інформація": "Legal information", "Політика конфіденційності": "Privacy policy", "Політика файлів cookie": "Cookie policy", "Умови використання": "Terms of use", "© 2026 NZNK Web Studio. Усі права захищено.": "© 2026 NZNK Web Studio. All rights reserved.", "Нагору ↑": "Back to top ↑", "Закрити": "Close", "Модулі обрано. Змініть їх або надішліть заявку.": "Modules selected. Adjust them or send your request.", "Вкажіть ім’я та контакт, щоб ми могли зв’язатися.": "Please enter your name and contact so we can get in touch.", "Надсилання…": "Sending…", "Дякуємо! Заявку отримано, напишемо вам найближчим часом.": "Thank you! Request received, we will contact you shortly.", "Не вдалося надіслати. Спробуйте ще раз або напишіть нам у Telegram.": "Could not send. Please try again or message us on Telegram.", "NZNK Web Studio — сайти для локального бізнесу": "NZNK Web Studio — websites for local business", "Сайти для барберів, б’юті-майстрів, кав’ярень і локальних сервісів. Прозорий прайс і конструктор замовлення.": "Websites for barbers, beauty masters, coffee shops and local services. Transparent pricing and an order builder."};
+var I18N={"Ми використовуємо cookie для аналітики роботи сайту. Детальніше — у":"We use cookies for website analytics. More details in the","Політиці файлів cookie":"Cookie Policy","Вимкнути":"Turn off","Повідомлення про cookie":"Cookie notice","Ми використовуємо cookie для аналітики, щоб покращувати сайт.":"We use cookies for analytics to improve the site.","Добре":"Got it","Вкажіть ім’я":"Please enter your name","Вкажіть Telegram або телефон":"Please enter your Telegram or phone","Дякуємо за заявку!":"Thank you for your request!","Ми отримали вашу заявку й напишемо вам найближчим часом у Telegram або за телефоном.":"We have received your request and will contact you shortly on Telegram or by phone.","Надіслати ще одну заявку":"Send another request","До змісту": "Skip to content", "Основна навігація": "Main navigation", "NZNK Web Studio — на початок": "NZNK Web Studio — back to top", "Портфоліо": "Portfolio", "Послуги та прайс": "Services & pricing", "Відгуки": "Reviews", "Розрахувати сайт": "Get a quote", "Сайти для локального бізнесу": "Websites for local business", "Сайт, який приводить клієнтів, а не просто «є».": "A website that brings you clients, not one that just “exists”.", "Робимо швидкі, гарні сайти для барберів, б’юті-майстрів, кав’ярень і локальних сервісів: із записом, відгуками та сповіщеннями в Telegram. Фіксована ціна, запуск за кілька днів.": "We build fast, beautiful websites for barbers, beauty masters, coffee shops and local services: with booking, reviews and Telegram alerts. Fixed price, launch in a few days.", "Зібрати свій сайт": "Build your website", "Дивитись кейс Iron Hour": "See the Iron Hour case", "барбершопи": "barbershops", "б’юті-майстри": "beauty masters", "кав’ярні": "coffee shops", "локальні сервіси": "local services", "Для кого працюємо": "Who we work for", "Мокап: мобільна версія сайту Iron Hour із записом на 16:30, сповіщення про запис у Telegram і новий відгук клієнта": "Mockup: mobile version of the Iron Hour website with a 16:30 booking, a Telegram booking notification and a new customer review", "Мережа барбершопів · 3 філії": "Barbershop network · 3 branches", "Одна година — і вигляд, і голова в порядку": "One hour — and you look sharp and feel sorted", "Онлайн-запис": "Online booking", "Стрижка + борода": "Haircut + beard", "• 600 ₴": "• 600 UAH", "Сьогодні · вільні слоти": "Today · available slots", "Записатися на 16:30": "Book for 16:30", "Підтвердження прийде в Telegram": "Confirmation will arrive in Telegram", "Щойно": "Just now", "Новий запис із сайту": "New booking from the website", "Олександр • Стрижка + борода • Сьогодні, 16:30": "Oleksandr • Haircut + beard • Today, 16:30", "Новий відгук на сайті": "New review on the website", "«Записався за 30 сек, без дзвінків»": "“Booked in 30 sec, no calls”", "01 / Кейси": "01 / Cases", "Як це виглядає в роботі": "How it looks in action", "Флагманський проєкт і концепти для ніш, у яких ми працюємо найчастіше.": "A flagship project and concepts for the niches we work with most.", "Флагманський кейс": "Flagship case", "Iron Hour — Барбершоп": "Iron Hour — Barbershop", "Повноцінний сайт для мережі барбершопів, який сам приймає записи без дзвінків і переписок у Діректі. Клієнт одразу бачить найближчий вільний час, обирає філію, майстра та зручну годину — а заявка миттєво прилітає вам на пошту.": "A full website for a barbershop chain that takes bookings on its own, with no calls or Instagram DMs. The client instantly sees the nearest free time, picks a branch, a barber and a convenient hour, and the booking lands in your email right away.", "Найближчий вільний час одразу на головному екрані": "Nearest free time right on the main screen", "Зручний вибір філії, послуги та майстра без зайвих застосунків": "Easy choice of branch, service and barber, no extra apps", "Усі записи автоматично зберігаються у вашій таблиці та приходять на пошту": "Every booking is saved to your spreadsheet automatically and sent to your email", "Атмосферне відео + заставка": "Atmospheric video + intro screen", "2 мови (UA / EN)": "2 languages (UA / EN)", "Онлайн-запис без дзвінків": "Online booking, no calls", "Кілька філій та майстрів": "Multiple branches and barbers", "Сповіщення на пошту": "Email notifications", "Особливості кейсу": "Case highlights", "Відкрити сайт": "Open website", "Хочу такий набір →": "I want this setup →", "Вигляд сайту": "Site view", "Запис екрана сайту Iron Hour": "Screen recording of the Iron Hour website", "слот під": "slot for", "із записом екрана": "with a screen recording", "Концепт під замовлення": "Concept to order", "Реальний кейс": "Real case", "Концепт сайту Glow Studio: десктопна версія зліва, мобільна справа": "Glow Studio website concept: desktop version on the left, mobile on the right", "Сайт NZNK KAVA: десктопна версія зліва, мобільна справа": "NZNK KAVA website: desktop version on the left, mobile on the right", "Б’юті-студія": "Beauty studio", "Каталог процедур, форма запису з підтвердженням на Email і відгуки клієнток із зірками.": "A catalog of treatments, a booking form with Email confirmation and star reviews from clients.", "Хочу такий": "I want this", "NZNK KAVA — кав’ярня самообслуговування": "NZNK KAVA — self-service coffee shop", "Сайт кав’ярні з атмосферним відео на першому екрані, світлою/темною темою, інтерактивним меню та розумним збором відгуків гостей прямо на вашу пошту.": "A coffee shop website with an atmospheric video on the first screen, a light/dark theme, an interactive menu and smart collection of guest reviews straight to your email.", "02 / Прайс та замовлення": "02 / Pricing & order", "Зберіть сайт і одразу бачте ціну": "Build your site and see the price instantly", "Оберіть модулі зліва. Сума й заявка оновлюються справа, без прихованих доплат.": "Pick modules on the left. The total and your request update on the right, with no hidden extras.", "Послуги": "Services", "Telegram-автоматизація": "Telegram automation", "$100–$150, оберіть один варіант": "$100–$150, choose one option", "Обов’язкова основа.": "Required base.", "Кошик і заявка": "Cart and request", "Ваш сайт": "Your website", "Разом": "Total", "Сфера діяльності": "Business type", "Своя сфера (необов’язково)": "Your own (optional)", "Своя сфера діяльності": "Your own business type", "Мета сайту": "Website goal", "Ім’я": "Name", "Як до вас звертатись": "How should we address you", "Telegram або телефон": "Telegram or phone", "@username або +380…": "@username or +380…", "Коментар": "Comment", "Коротко про бізнес чи побажання": "Briefly about your business or wishes", "Не заповнюйте": "Do not fill in", "Надіслати заявку": "Send request", "Барбершоп": "Barbershop", "Б’юті-майстер": "Beauty master", "Кав’ярня": "Coffee shop", "Локальний сервіс": "Local service", "Більше записів": "More bookings", "Показати роботи": "Showcase my work", "Бронювання онлайн": "Online booking", "Відгуки й довіра": "Reviews and trust", "Запуск нового бізнесу": "Launching a new business", "03 / Відгуки": "03 / Reviews", "Що кажуть клієнти": "What clients say", "Барбери, б’юті-майстри й власники локальних закладів про роботу з нами.": "Barbers, beauty masters and local business owners on working with us.", "Керування стрічкою відгуків": "Review carousel controls", "Попередній відгук": "Previous review", "Наступний відгук": "Next review", "Відгуки клієнтів": "Client reviews", "Зупинити стрічку": "Pause carousel", "Запустити стрічку": "Play carousel", "Оцінка 5 з 5": "Rating 5 out of 5", "Сайти для барбершопів, б’юті-майстрів, кав’ярень і локальних сервісів. Зручні сайти, які самі приймають записи й заявки.": "Websites for barbershops, beauty masters, coffee shops and local services. Convenient sites that take bookings and requests on their own.", "Контакти": "Contacts", "Документи": "Documents", "Правова інформація": "Legal information", "Політика конфіденційності": "Privacy policy", "Політика файлів cookie": "Cookie policy", "Умови використання": "Terms of use", "© 2026 NZNK Web Studio. Усі права захищено.": "© 2026 NZNK Web Studio. All rights reserved.", "Нагору ↑": "Back to top ↑", "Закрити": "Close", "Модулі обрано. Змініть їх або надішліть заявку.": "Modules selected. Adjust them or send your request.", "Вкажіть ім’я та контакт, щоб ми могли зв’язатися.": "Please enter your name and contact so we can get in touch.", "Надсилання…": "Sending…", "Дякуємо! Заявку отримано, напишемо вам найближчим часом.": "Thank you! Request received, we will contact you shortly.", "Не вдалося надіслати. Спробуйте ще раз або напишіть нам у Telegram.": "Could not send. Please try again or message us on Telegram.", "NZNK Web Studio — сайти для локального бізнесу": "NZNK Web Studio — websites for local business", "Сайти для барберів, б’юті-майстрів, кав’ярень і локальних сервісів. Прозорий прайс і конструктор замовлення.": "Websites for barbers, beauty masters, coffee shops and local services. Transparent pricing and an order builder."};
 var lang='uk';
 function tr(x){ return (lang==='en' && I18N[x]) ? I18N[x] : x; }
 function track(n,p){ try{ if(window.gtag) gtag('event',n,p||{}); }catch(e){} }
@@ -1099,16 +1134,15 @@ function applyLang(l){
   if(curDoc) fillDoc();
 }
 langBox.addEventListener('click',function(e){ var b=e.target.closest('button[data-lang]'); if(b && b.dataset.lang!==lang) applyLang(b.dataset.lang); });
-// cookie-банер
+// cookie-банер: з’являється через 1 с після завантаження, поки вибір не збережено
 var cb=$('#cb'), consent=null; try{ consent=localStorage.getItem('nznk_consent'); }catch(e){}
+function closeCb(){ cb.classList.add('out'); setTimeout(function(){ cb.hidden=true; },400); }
 if(!consent){
-  var showCb=function(){ setTimeout(function(){ cb.hidden=false; },2200); };
+  var showCb=function(){ setTimeout(function(){ cb.hidden=false; },1000); };
   if(document.readyState==='complete') showCb(); else window.addEventListener('load',showCb);
 }
-$('#cb-ok').addEventListener('click',function(){
-  if(window.nznkGrantConsent) window.nznkGrantConsent();
-  cb.classList.add('out'); setTimeout(function(){ cb.hidden=true; },400);
-});
+$('#cb-ok').addEventListener('click',function(){ if(window.nznkAnalyticsOn) window.nznkAnalyticsOn(); closeCb(); });
+$('#cb-off').addEventListener('click',function(){ if(window.nznkAnalyticsOff) window.nznkAnalyticsOff(); closeCb(); });
 render();
 var savedLang='uk'; try{ savedLang=localStorage.getItem('nznk_lang')||'uk'; }catch(e){}
 if(savedLang==='en') applyLang('en');

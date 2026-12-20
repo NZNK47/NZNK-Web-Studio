@@ -12,7 +12,7 @@
 URL веб-застосунку вставлений у `GOOGLE_SCRIPT_URL` в `index.html`.
 
 ## Аналітика
-- GA4: `G-FYRGQTN03R`, Microsoft Clarity: `zvz8qwp5fn`. Обидва вмикаються лише після натискання «Добре» в cookie-банері (Consent Mode).
+- GA4: `G-FYRGQTN03R`, Microsoft Clarity: `zvz8qwp5fn`. Обидва запускаються одразу при завантаженні (інформування + opt-out). Якщо відвідувач натиснув «Вимкнути» в cookie-банері, відмова зберігається в localStorage, трекінг не вантажиться й аналітичні cookie видаляються.
 - Події GA4: `cta_click`, `add_to_cart` / `remove_from_cart` (модулі калькулятора), `generate_lead` (з `value` = сума).
 - UTM: `utm_source`, `utm_medium`, `utm_campaign` зберігаються в sessionStorage й потрапляють у заявку в полі `source`.
   Приклад посилання: `https://ваш-сайт/?utm_source=kava&utm_medium=qr&utm_campaign=sticker`
